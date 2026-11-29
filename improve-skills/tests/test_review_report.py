@@ -117,3 +117,68 @@ class ReviewReportTests(StoreCase):
             self.assertEqual(1, result["coverage"]["liveSkillRuns"])
             self.assertEqual(1, result["coverage"]["observations"])
             self.assertEqual(times[1], result["findings"][0]["evidence"][0]["eventAt"])
+
+    def test_reviewed_unclustered_observations_are_not_untriaged_or_anchors(self):
+        with closing(self.open()) as db:
+            reviewed_states = sorted(store.LIFECYCLE_STATES - {"observed"})
+            for state in reviewed_states:
+                recorded = self.record_run(db, [observation(
+                    "The bundle CLI returned empty JSON output through a directory junction.")])
+                identifier = recorded["observationIds"][0]
+                db.execute("UPDATE observations SET state=? WHERE observation_id=?", (state, identifier))
+            result = report.build_review_report(db)
+            self.assertEqual(len(reviewed_states), result["coverage"]["observations"])
+            self.assertEqual(0, result["coverage"]["untriagedObservations"])
+            self.assertEqual([], result["findings"])
+            fresh = self.record_run(db, [observation(
+                "The bundle CLI returned empty JSON output through a directory junction.")])
+            result = report.build_review_report(db)
+            self.assertEqual(1, result["coverage"]["untriagedObservations"])
+            self.assertEqual(1, len(result["findings"]))
+            evidence = result["findings"][0]["evidence"]
+            self.assertEqual(fresh["observationIds"], [item["observationId"] for item in evidence])
+            self.assertEqual("observed", evidence[0]["observationState"])
+
+    def test_rejected_curated_evidence_keeps_its_state_without_seeding_matches(self):
+        with closing(self.open()) as db:
+            summary = "The bundle CLI returned empty JSON output through a directory junction."
+            for state in ("invalid", "duplicate", "declined", "superseded"):
+                recorded = self.record_run(db, [observation(summary)])
+                identifier = recorded["observationIds"][0]
+                group = store.cluster_observations(db, problem_key="rejected-" + state,
+                    kind="existing-skill", canonical_problem=summary,
+                    observation_ids=[identifier])
+                if state == "superseded":
+                    store.mark_state(db, entity_type="observation", entity_id=identifier,
+                                     new_state="candidate", reason="Reviewed synthetic evidence.")
+                store.mark_state(db, entity_type="observation", entity_id=identifier,
+                                 new_state=state, reason="Reviewed synthetic evidence.")
+            fresh = self.record_run(db, [observation(summary)])
+            result = report.build_review_report(db)
+            self.assertEqual(1, result["coverage"]["untriagedObservations"])
+            self.assertEqual(5, len(result["findings"]))
+            suggested = next(item for item in result["findings"] if item["problemKey"] is None)
+            self.assertEqual(fresh["observationIds"],
+                             [item["observationId"] for item in suggested["evidence"]])
+            for finding in result["findings"]:
+                if finding["problemKey"] is not None:
+                    self.assertEqual(0, finding["distinctLiveRuns"])
+                    self.assertEqual(finding["problemKey"].removeprefix("rejected-"),
+                                     finding["evidence"][0]["observationState"])
+
+    def test_invalid_curated_anchor_cannot_attract_fresh_evidence(self):
+        with closing(self.open()) as db:
+            summary = "The bundle CLI returned empty JSON output through a directory junction."
+            recorded = self.record_run(db, [observation(summary)])
+            identifier = recorded["observationIds"][0]
+            store.cluster_observations(db, problem_key="rejected-anchor",
+                kind="existing-skill", canonical_problem=summary,
+                observation_ids=[identifier])
+            store.mark_state(db, entity_type="observation", entity_id=identifier,
+                             new_state="invalid", reason="Rejected synthetic evidence.")
+            fresh = self.record_run(db, [observation(summary)])
+            result = report.build_review_report(db)
+            self.assertEqual(2, len(result["findings"]))
+            suggested = next(item for item in result["findings"] if item["problemKey"] is None)
+            self.assertEqual(fresh["observationIds"],
+                             [item["observationId"] for item in suggested["evidence"]])

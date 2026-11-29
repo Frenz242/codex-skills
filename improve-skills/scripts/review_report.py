@@ -9,6 +9,9 @@ import re
 import sqlite3
 
 
+_REJECTED_STATES = frozenset({"invalid", "duplicate", "superseded", "declined"})
+
+
 # Similar text is a triage hint. Only analyst-confirmed cluster membership is durable.
 _STOP_WORDS = frozenset(
     "a an and are as at be been but by did do for from had has have in into is it its of on or "
@@ -141,7 +144,7 @@ def _finding(cluster, members, since, links):
         if row["workaround_summary"]:
             checks.add(row["workaround_summary"])
         positive = bool(row["positive_evidence"]) or relation == "counter-evidence"
-        supporting = not positive and relation != "duplicate" and row["state"] not in {"invalid", "duplicate"}
+        supporting = not positive and relation != "duplicate" and row["state"] not in _REJECTED_STATES
         if supporting:
             if not historical:
                 live_runs.add(row["run_id"])
@@ -162,7 +165,8 @@ def _finding(cluster, members, since, links):
             "observerSkill": row["observer"], "observerVersion": row["observer_version"],
             "targetKind": row["primary_target_kind"], "reportedOwner": owner, "affectedVersion": version,
             "eventAt": timestamp, "historicalDisposition": (row["disposition"] or "unknown") if historical else None,
-            "relationship": relation, "counterEvidence": positive, "category": row["category"],
+            "relationship": relation, "observationState": row["state"],
+            "counterEvidence": positive, "category": row["category"],
             "evidenceType": row["evidence_type"], "confidence": row["confidence_tier"], "summary": row["summary"],
         })
     return {
@@ -261,7 +265,9 @@ def build_review_report(connection: sqlite3.Connection, *, participating_skills:
         groups[key].append((row, relationship))
         signature = signatures[row["observation_id"]]
         # Suggested matches never become anchors in a curated cluster, avoiding drift across reviews.
-        if relationship in {"duplicate", "counter-evidence"} or (key in clusters and relationship == "suggested"):
+        if (row["state"] in _REJECTED_STATES
+                or relationship in {"duplicate", "counter-evidence"}
+                or (key in clusters and relationship == "suggested")):
             return
         if signature not in anchors[key]:
             anchors[key].append(signature)
@@ -277,7 +283,7 @@ def build_review_report(connection: sqlite3.Connection, *, participating_skills:
         if attached:
             for key, relationship in attached:
                 add(key, row, relationship)
-        elif in_window:
+        elif in_window and row["state"] == "observed":
             ungrouped.append(row)
     coverage.update(observations=observed, untriagedObservations=len(ungrouped))
 
@@ -309,6 +315,7 @@ def build_review_report(connection: sqlite3.Connection, *, participating_skills:
     def order(finding):
         best = min((priority.get(e[field], 3) for e in finding["evidence"]
                     if not e["counterEvidence"] and e["relationship"] != "duplicate"
+                    and e["observationState"] not in _REJECTED_STATES
                     for field in ("category", "evidenceType", "confidence")), default=4)
         return (not finding["possibleRecurrence"], best, -finding["distinctLiveRuns"],
                 -finding["knownContextCount"], finding["summary"])
