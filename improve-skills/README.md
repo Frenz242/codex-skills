@@ -293,9 +293,17 @@ observer or target skill identity.
 
 ## Recorder validation
 
-Run the recorder unit and launcher integration suite with Python 3.10+:
+Run the recorder unit and launcher integration suite with Python 3.10+.
 
-```text
+**WSL, Linux, and macOS**
+
+```sh
+python3 -B -m unittest discover -s improve-skills/tests -p "test_*.py" -v
+```
+
+**Windows**
+
+```powershell
 python -B -m unittest discover -s improve-skills/tests -p "test_*.py" -v
 ```
 
