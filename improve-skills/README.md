@@ -270,6 +270,8 @@ The recorder and review helper support these operations:
 | --- | --- |
 | `record-run` / `record` | Store a completed run and generalized observations |
 | `health` | Check database integrity, schema, journal mode, and path durability |
+| `review` | Read coverage and suggested recurring problems across skill, agent, and historical evidence |
+| `discover-history` | Inventory a scoped GitHub repository or import generalized incidents and verify their closing merges |
 | `query` / `history` | Inspect targeted evidence and lifecycle history |
 | `cluster` / `clusters` | Group evidence around canonical problems and aliases |
 | `mark` | Transition lifecycle state while preserving history |
@@ -291,9 +293,17 @@ observer or target skill identity.
 
 ## Recorder validation
 
-Run the recorder unit and launcher integration suite with Python 3.10+:
+Run the recorder unit and launcher integration suite with Python 3.10+.
 
-```text
+**WSL, Linux, and macOS**
+
+```sh
+python3 -B -m unittest discover -s improve-skills/tests -p "test_*.py" -v
+```
+
+**Windows**
+
+```powershell
 python -B -m unittest discover -s improve-skills/tests -p "test_*.py" -v
 ```
 
