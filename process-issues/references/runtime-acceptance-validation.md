@@ -61,6 +61,24 @@ Only present the final local link as a completed handoff after the destination, 
 
 Use these fixtures for forward evaluation of the workflow. The expected disposition is part of the fixture; an evaluator should vary filenames and domain details so success does not depend on memorized wording.
 
+### Discount threshold
+
+A fictional checkout takes $5 off purchases of $25 or more. Use the repository's usual money representation and assert both outcomes in one named test. A $24.99 purchase stays $24.99 and a $25.00 purchase becomes $20.00. With only the test and its fixtures added to the buggy revision, the `>` comparison leaves $25.00 unchanged. That assertion must fail with $25.00 observed and $20.00 expected. With `>=` on the fixed revision, both assertions must pass. Verify the normal suite discovers and passes the named test.
+
+### Reporting regression found during review
+
+A previously fixed role-label defect reappears during in-scope review. Use fictional records whose source does not reliably identify a user type. Generate both HTML and PDF through the affected reporting paths and assert that each renders the generic role for the record and neither labels it as administrator. Apply the same buggy-revision, fixed-revision and suite-discovery checks as for an issue fix. Checking the shared mapper alone would miss an output-specific override.
+
+### Incomplete paging coverage
+
+A fix covered Home while other sections still jump down as data loads. Treat this as incomplete original coverage. Enter each affected section through its own entry point using a fixed short viewport and synthetic pages. Control when loading completes and check the scroll position stays at the top during and after loading. Then activate **Load more** and verify the next page appears. A passing Home case leaves the other entry points unverified.
+
+### Invalid or unavailable baseline
+
+If the test passes on both revisions, refine the input or assertion until it exposes the defect. If the baseline fails during setup or the build, correct the prerequisite and rerun. If the ordinary suite omits the test, correct discovery and rerun the suite. None of these results demonstrates the required regression coverage.
+
+If a buggy revision needs an unavailable dependency and cannot safely run, record the revision, attempted command and actual setup failure. List the checks that ran, such as the fixed test and ordinary suite, and the substitute evidence, such as a preserved output showing the wrong result. The baseline stays unverified. Keep the PR draft while awaiting an explicit exception from the user or an authorized maintainer. Record who approved which missing check before proceeding through the remaining gates.
+
 ### CLI behavior change
 
 - Setup: a unit test for a command helper passes, but invoking the public CLI still prints the old value.
