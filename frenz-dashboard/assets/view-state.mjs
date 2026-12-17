@@ -48,22 +48,36 @@ export function encodeState(state, schema) {
 
 // browser can be window or a router adapter implementing these browser APIs.
 // onChange receives { state, notice }; wire it to rendering, not record mutations.
-export function createNavigation(browser, schema, { readPageSize, savePageSize, onChange } = {}) {
+export function createNavigation(browser, schema, { readPageSize, savePageSize, onChange, urlMode = 'query' } = {}) {
+  const fragment = urlMode === 'fragment';
+  if (!fragment && urlMode !== 'query') throw new TypeError('Unknown dashboard URL mode');
+  let lastWrittenHref;
   let state;
   let notice = null;
   const emit = () => onChange?.({ state: structuredClone(state), notice });
   const write = replace => {
-    const url = browser.location.pathname + '?' + encodeState(state, schema) + browser.location.hash;
+    const { pathname, hash } = browser.location;
+    const query = '?' + encodeState(state, schema);
+    const url = fragment ? pathname + '#' + query : pathname + query + hash;
     browser.history[replace ? 'replaceState' : 'pushState'](browser.history.state, '', url);
+    lastWrittenHref = browser.location.href;
   };
   const restore = () => {
-    state = decodeState(browser.location.search, schema, safeCall(readPageSize));
+    const { hash, search } = browser.location;
+    // With no routed fragment, accept existing shared query links at this document.
+    const query = fragment && hash.startsWith('#?') ? hash.slice(1) : search;
+    state = decodeState(query, schema, safeCall(readPageSize));
     notice = null;
     write(true); // Canonicalize the current entry; never create a restoration loop.
     emit();
   };
+  const restoreChangedHash = () => {
+    // History traversal can dispatch hashchange after popstate already restored this URL.
+    if (browser.location.href !== lastWrittenHref) restore();
+  };
   restore();
   browser.addEventListener('popstate', restore);
+  if (fragment) browser.addEventListener('hashchange', restoreChangedHash);
   return {
     get state() { return structuredClone(state); },
     navigate(patch, { replace = false } = {}) {
@@ -90,6 +104,9 @@ export function createNavigation(browser, schema, { readPageSize, savePageSize, 
       emit();
     },
     dismissNotice() { notice = null; emit(); },
-    dispose() { browser.removeEventListener('popstate', restore); },
+    dispose() {
+      browser.removeEventListener('popstate', restore);
+      if (fragment) browser.removeEventListener('hashchange', restoreChangedHash);
+    },
   };
 }

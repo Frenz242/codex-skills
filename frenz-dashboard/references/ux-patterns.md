@@ -26,14 +26,14 @@ The principles are captured here so normal use does not require access to WorkTr
 
 ### Verify navigation
 
-Start at a filtered deep link. Toggle the hamburger, then check the URL, history length, report width, scroll and selected appearance. Follow Home and a late-loaded destination from the rail in one click each. Deep-link directly to the delayed destination and reload before its document arrives. Confirm the route, filters and active link resolve correctly. Exercise Back and Forward. Use different desktop and mobile choices, cross the breakpoint in both directions, reload in each layout and repeat with storage blocked.
+With keyboard and pointer or touch, open and close each navigation menu. Check that its toggle stays reachable and hidden controls leave the focus order. Start at a filtered deep link. Toggle the hamburger, then check the URL, history length, report width, scroll and selected appearance. Follow Home and a late-loaded destination from the rail in one click each. Deep-link directly to the delayed destination and reload before its document arrives. Confirm the route, filters and active link resolve correctly. Exercise Back and Forward. Use different desktop and mobile choices, cross the breakpoint in both directions, reload in each layout and repeat with storage blocked.
 
 At short heights, narrow widths and browser zoom, reach the last link and read the longest label. Use the keyboard and a screen reader to check groups, link names, current page, focus return, Escape and the closed mobile tab order. Inspect both themes, forced colors, reduced motion and applicable print layouts. Record any environment or assistive technology you could not exercise.
 
 ## Self-documenting views
 
 - Explain tags, warnings and unique/domain terms in nearby plain-English info boxes or callouts. A new reader should understand the view without consulting its author.
-- Explain what a tag means and why it applies; for warnings, explain the trigger, practical effect and relevant next step. Define unusual terms where first used, including units or calculation rules when needed. Do not invent unresolved definitions or thresholds.
+- Explain what a tag means and why it applies; for warnings, explain the trigger, practical effect and relevant next step. Define unusual terms where first used, including units or calculation rules when needed. If a definition or threshold is unresolved, say what is unknown and check the authoritative source.
 - Repeated labels may use a shared adjacent legend. Expandable callouts can hold secondary details, but essential warning meaning and actions remain visible. Explanations must work with touch and keyboard, not only hover or color.
 - Use the same verified explanations in [guided help](guided-help.md) so a visitor can dismiss or skip the tour and still interpret the report.
 
@@ -68,7 +68,7 @@ At short heights, narrow widths and browser zoom, reach the last link and read t
 - Back/Forward restore meaningful sections, dates, filters, sorting, pagination and inspected records. Reload restores the current view where persistence is appropriate.
 - Coalesce consecutive search typing into one meaningful history step, including the first keystroke if it resets pagination. Replace automatic corrections to invalid pages so Back cannot loop through an impossible page.
 - Keep navigation state separate from durable saved data. Going Back must not undo a recorded decision, re-import a snapshot or repeat a write.
-- Follow [the URL contract](url-state-contract.md): serialize validated section, filters, sort, page, page size and open entry into query parameters. Keep the URL synchronized and provide a discoverable copy-view-link action. Direct load, reload and Back/Forward must restore that view.
+- Provide a discoverable way to copy the current view, including the shareable date range, filters, sort, pagination and open detail. Test the copied URL in a fresh tab. Choose the routing format for the host and use the same validated fields for direct load, reload and Back/Forward. Follow the [URL contract](url-state-contract.md).
 - Closing details removes only the entry parameter with replace navigation; never rely on Back to close a directly opened entry. After lookup completes, missing/unavailable IDs produce an accessible dismissible notice and the same safe cleanup without changing the rest of the view.
 - Keep sensitive data out of URLs and enforce normal access permissions for linked entries. Local persistence supplements URLs for personal preferences such as theme, menu collapse and default page size; it does not replace shareable navigation.
 

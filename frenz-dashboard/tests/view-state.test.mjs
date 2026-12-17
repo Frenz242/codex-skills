@@ -15,9 +15,9 @@ const selected = {
   sort: 'name', direction: 'asc', page: 3, pageSize: 50, entry: 'entry_42',
 };
 // A deterministic browser-history adapter; this is not visual/browser acceptance evidence.
-function browserAt(search = '') {
+function browserAt(link = '') {
   const browser = new EventTarget();
-  let stack = [new URL('https://example.test/dashboard' + search)];
+  let stack = [new URL(link, 'https://example.test/dashboard')];
   let index = 0;
   Object.defineProperty(browser, 'location', { get: () => stack[index] });
   browser.history = {
@@ -66,11 +66,16 @@ test('2. malformed, duplicate, unknown and section-incompatible query values are
 });
 
 test('3. Back/Forward and reload restore presentation state without replaying saved-data changes', () => {
-  const browser = browserAt('?' + encodeState(selected, schema));
+  const browser = browserAt('/reports/weekly?' + encodeState(selected, schema) + '#records');
   let savedData = { reviewed: false };
   const nav = createNavigation(browser, schema);
   nav.navigate({ filters: { status: 'closed' }, page: 1, entry: null });
   const next = nav.state;
+  assert.equal(browser.location.pathname, '/reports/weekly');
+  assert.equal(browser.location.hash, '#records');
+  const fromCopy = createNavigation(browserAt(browser.location.href), schema);
+  assert.deepEqual(fromCopy.state, next);
+  fromCopy.dispose();
   savedData.reviewed = true; // A record write belongs outside navigation.
   browser.history.back();
   assert.deepEqual(nav.state, selected);
@@ -127,4 +132,80 @@ test('5. direct-entry close and missing-entry notice preserve the view without l
   assert.equal(rendered.notice, null);
   assert.equal(browser.location.href, url);
   nav.dispose();
+});
+
+test('static links share and restore state on the served document without a rewrite', () => {
+  const path = '/reports/weekly/index.html';
+  const browser = browserAt(path);
+  const options = { urlMode: 'fragment' };
+  const nav = createNavigation(browser, schema, options);
+  nav.navigate(selected);
+  const copied = browser.location.href;
+  assert.equal(browser.location.pathname + browser.location.search, path);
+  assert.equal(browser.location.hash, '#?' + encodeState(selected, schema));
+
+  const opened = browserAt(copied);
+  const fromLink = createNavigation(opened, schema, options);
+  assert.deepEqual(fromLink.state, selected);
+  fromLink.closeEntry();
+  assert.equal(opened.history.length, 1);
+  assert.deepEqual(fromLink.state, { ...selected, entry: null });
+  assert.equal(opened.location.hash, '#?' + encodeState(fromLink.state, schema));
+  fromLink.dispose();
+  const reloaded = createNavigation(browserAt(opened.location.href), schema, options);
+  assert.deepEqual(reloaded.state, fromLink.state);
+
+  browser.history.back();
+  assert.equal(nav.state.section, 'overview');
+  browser.history.forward();
+  assert.deepEqual(nav.state, selected);
+  assert.equal(browser.location.href, copied);
+  nav.dispose();
+  reloaded.dispose();
+});
+
+test('fragment navigation handles native hash links and publishes each restored view once', () => {
+  const browser = browserAt('/reports/index.html#?section=overview&unknown=value');
+  browser.history.pushState(null, '', '#?section=entries');
+  const renders = [];
+  const nav = createNavigation(browser, schema, {
+    urlMode: 'fragment', onChange: result => renders.push(result),
+  });
+  browser.history.back(); // popstate replaces the old entry with its canonical URL.
+  browser.dispatchEvent(new Event('hashchange')); // Same traversal.
+  assert.equal(nav.state.section, 'overview');
+  assert.equal(browser.location.hash, '#?' + encodeState(nav.state, schema));
+  assert.equal(renders.length, 2);
+  // Simulate a native same-document link changing the hash without calling navigate().
+  browser.history.pushState(null, '', '#?' + encodeState(selected, schema));
+  browser.dispatchEvent(new Event('hashchange'));
+  assert.deepEqual(nav.state, selected);
+  assert.equal(renders.length, 3);
+  nav.entryUnavailable(selected.entry);
+  assert.match(renders.at(-1).notice, /unavailable/);
+  assert.equal(browser.location.hash, '#?' + encodeState({ ...selected, entry: null }, schema));
+  assert.equal(browser.history.length, 2);
+  assert.equal(renders.length, 4);
+  nav.dispose();
+  browser.history.back();
+  browser.dispatchEvent(new Event('hashchange'));
+  assert.equal(renders.length, 4);
+});
+
+test('fragment mode migrates legacy links and prefers the routed fragment when both exist', () => {
+  const legacy = '/reports/index.html?' + encodeState(selected, schema) + '&unknown=private';
+  const browser = browserAt(legacy);
+  const nav = createNavigation(browser, schema, { urlMode: 'fragment' });
+  assert.deepEqual(nav.state, selected);
+  assert.equal(browser.location.href, 'https://example.test/reports/index.html#?' + encodeState(selected, schema));
+  assert.equal(browser.history.length, 1);
+
+  const mixed = browserAt(legacy + '#?section=overview&entry=a&entry=b&unknown=private');
+  const mixedNav = createNavigation(mixed, schema, { urlMode: 'fragment' });
+  assert.equal(mixedNav.state.section, 'overview');
+  assert.equal(mixedNav.state.entry, null);
+  assert.equal(mixed.location.search, '');
+  assert.equal(mixed.location.hash, '#?' + encodeState(mixedNav.state, schema));
+  nav.dispose();
+  mixedNav.dispose();
 });

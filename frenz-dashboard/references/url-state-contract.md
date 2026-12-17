@@ -2,9 +2,15 @@
 
 Read this before implementing navigation or table state. Document the concrete contract in each generated site's developer documentation: supported sections, filters and values, sortable columns, defaults, page-size choices, entry-ID format, history rules and examples. Explain sharing and any excluded private selections in the site's own help.
 
-## Query parameters
+## Choose the route the host can serve
 
-Use query parameters for validated presentation state. Each view must have a shareable URL; the current URL includes the effective state so a recipient's preferences cannot change the shared view.
+- Use the project's native clean paths when each destination has its own document or the host serves the app entry at that path on direct requests. The project router maps a path to an allowlisted section. On a served document, the bundled controller defaults to storing view state in its query and preserves its pathname and ordinary anchors.
+- On a static host without route fallback, put the route on the deployed entry document using `createNavigation(window, schema, { urlMode: 'fragment' })`. For example, `/reports/index.html#?section=entries&filter.status=open` requests only `/reports/index.html` from the host. The fragment carries the same validated fields as the query. This mode owns the fragment and the entry document's query. Integrate host parameters and in-page anchors explicitly if the site needs them.
+- Use one source of truth for the selected section. If a project router owns section paths, adapt the state codec to that router and define how it handles conflicting inputs. In fragment mode, a routed fragment takes precedence. An older query-only link to the entry document restores its selection and canonicalizes in place.
+
+## View parameters
+
+Encode validated presentation state as URL parameters in the site's chosen format. Each view must have a shareable URL; the current URL includes the effective state so a recipient's preferences cannot change the shared view.
 
 | Parameter | Meaning and validation |
 | --- | --- |
@@ -28,8 +34,8 @@ Only include safe presentation values. Exclude credentials, raw records and sens
 
 ## History, details and preferences
 
-- Read the query on initial/direct load, reload and every Back/Forward event; validate before rendering. Prefer router-native APIs when present, with the same semantics. Avoid push/restore feedback loops.
-- Validate destinations against the route schema independently of the links rendered so far. If a document supplies the available sections, retain the requested view and filters while availability is pending. Resolve them after loading and access checks. Only then apply the unknown-section fallback or explain that the view is unavailable.
+- Restore the view from its URL on initial entry, reload, Back/Forward and native route changes. Validate the parameters before rendering. Prefer router-native APIs when present, with the same semantics. Avoid push/restore feedback loops.
+- Validate destinations against the route schema independently of the links rendered so far. If a document supplies the available sections, retain the requested view and filters while availability is pending. Resolve them after loading and access checks. If an explicitly requested destination proves invalid, removed or inaccessible, explain that the view is unavailable and offer a link to a permitted starting view. The helper normalizes unknown sections to its default, so detect an unavailable destination before canonicalizing the link. Keep the explanation the same for missing and unauthorized views.
 - Push deliberate section/filter/sort/page/detail changes. Reset the page to 1 when filters, sort or page size change. Coalesce search typing into one meaningful history step. Replace canonicalization, bounds corrections, and detail closing.
 - Close details by removing only `entry` from the current validated presentation state using replace navigation. Never call Back to close: a directly opened link may have an unrelated previous page or no previous dashboard view.
 - After an authorized lookup finishes, a missing, deleted or unavailable entry shows a dismissible plain-English notice. Preserve section, filters, sort, page and page size; remove the invalid entry parameter with replace navigation so reload does not repeat it. Do not reveal whether an unauthorized entry exists. Announce the notice politely, provide a labeled dismiss button and keep keyboard focus useful. Ignore stale lookup results for entries that are no longer selected.
@@ -62,7 +68,7 @@ Wire `createNavigation(window, schema, options)` to rendering via `onChange({sta
 
 Keep state ownership above the collapsible menu and reusable view components. Share Menu, sortable table headers, pagination/page-size controls, detail panels and explanatory callouts where their behavior matches. Do not force unrelated views into an overly generic component.
 
-## Five executable regression tests
+## Executable navigation checks
 
 Run from the skill repository root with Node.js 18 or newer (no packages required):
 
@@ -70,7 +76,7 @@ Run from the skill repository root with Node.js 18 or newer (no packages require
 node --test frenz-dashboard/tests/view-state.test.mjs
 ```
 
-The five tests cover:
+The state checks cover the following behaviors.
 
 1. A complete shared query restores section, filters, sort, page, page size and entry independently of local preferences.
 2. Malformed, duplicate, unknown and section-incompatible query values fall back safely and canonicalize.
@@ -78,4 +84,6 @@ The five tests cover:
 4. Explicit page-size selection persists and resets pagination; shared URLs win without overwriting preferences, and blocked storage remains usable.
 5. Closing directly opened details preserves the current view; missing IDs produce a dismissible notice, stale lookups are ignored and the entry parameter is removed.
 
-These use a deterministic history adapter, not a rendered browser. When generating a dashboard, add five corresponding regression tests in its existing test framework and exercise its actual UI. Include Menu collapse/expand without state loss, released sidebar space, keyboard/focus and ARIA behavior, mobile wrapping with no internal menu scrollbar, sorting before pagination across every table list, page-bound clamping, remembered page size, and accessible notice dismissal in the relevant scenarios. Inspect light/dark desktop and narrow mobile renderings. Never report helper tests as proof of browser layout, accessibility or authorization.
+The routing checks exercise the default query on a nested document path and the fragment on a static entry document. In the generated dashboard, test the applicable route through direct entry, reload, native links and Back/Forward. Request a copied clean path on the deployment host to verify that it serves the correct document. For fragment routing, confirm the server receives the entry path and the client restores the intended view.
+
+The bundled tests use a deterministic history adapter. Cover these scenarios in the project's test framework and exercise the actual UI. Include Menu collapse/expand without state loss, released sidebar space, keyboard/focus and ARIA behavior, mobile wrapping with no internal menu scrollbar, sorting before pagination across every table list, page-bound clamping, remembered page size, and accessible notice dismissal in the relevant scenarios. Inspect light/dark desktop and narrow mobile renderings. Never report helper tests as proof of browser layout, accessibility or authorization.
