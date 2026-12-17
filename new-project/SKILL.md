@@ -7,6 +7,8 @@ description: "Set up a new project or bootstrap an existing project's repository
 
 Make project setup consistent while choosing the architecture, tools, languages, layout, and specialized skills that fit the user's actual goal. These instructions specify outcomes and constraints, not a fixed technology stack or an exhaustive list of allowed capabilities. Follow current applicable instructions and tool documentation. Do not add infrastructure merely because this skill mentions it.
 
+Before selecting a layout for any new project, follow the [ICM Architect check](references/icm-architect.md). Use the installed architect by default. Ask before installing it or updating it after a change review.
+
 ## Establish the project
 
 - Use the conversation and existing files to identify the intended outcome, project location, existing work, and whether Git or GitHub is needed. Do not create a repository for every task. Ask only for missing decisions that materially affect the work, such as repository ownership or visibility; do not infer permission to publish private material.

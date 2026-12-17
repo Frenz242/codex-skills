@@ -168,6 +168,10 @@ $improve-skills review recent skill performance
 
 Some skills deliberately require explicit invocation, while others also document natural-language requests that should activate them. Read the relevant `SKILL.md` for its trigger behavior, prerequisites, safeguards, and output expectations.
 
+### ICM for new projects
+
+When [ICM Architect](https://github.com/RinDig/icm-architect) is installed, `new-project` checks it against the upstream default branch and uses it to structure new workspaces. If missing, it offers installation. It reviews and summarizes changes before asking to update. See the [comparison and approval steps](new-project/references/icm-architect.md).
+
 ## Available Skills
 
 ### `frenz-dashboard`
