@@ -1,0 +1,17 @@
+# Frenz-Dashboard — frame the dashboard decision
+
+## Start with a short interview
+
+Read [defaults.md](../../references/defaults.md) for the agreed preferences. Use facts already supplied or safely available in the current project; do not ask the user to repeat them. Inspect available schemas or representative data before recommending charts when possible.
+
+Ask a small batch of high-value questions, normally no more than three at once. Present a concrete recommendation beside each question, with a brief reason and one or two meaningful alternatives. Cover only missing essentials:
+
+- Purpose and audience: what decision should the dashboard support, and who will use it?
+- Data: source, grain, important measures, refresh cadence, and meaningful time range. Establish definitions, units, aggregation and timezone where they affect correctness.
+- Preferences: suggest a vivid palette and relevant layout/interaction options; ask which saved defaults to change. Show color names and hex values or swatches, not only vague mood labels.
+
+For example: "For weekly activity, I suggest cobalt and cyan accents on neutral surfaces, with distinct category colors. Keep that, reuse indigo, or choose another direction?" Derive the suggestion from the actual task rather than always using this example.
+
+After the answers, briefly state the chosen defaults, layout and chart rationale. Continue building when the scope is clear; do not introduce a second approval gate. Wait for answers to material choices the user asked to make, while continuing independent work. If the user explicitly delegates choices, apply the saved defaults and state assumptions. Never treat silence as approval.
+
+Use project-specific choices for the current dashboard. Update this skill's reusable defaults only when the user asks to save or change them globally.

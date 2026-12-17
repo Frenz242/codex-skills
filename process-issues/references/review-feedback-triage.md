@@ -123,7 +123,7 @@ Take one initial feedback snapshot and batch verified important in-scope correct
 
 If a confirmed important or blocking finding remains when the correction budget ends, stop with the pull request in its accurate draft, blocked, or review state. Identify the finding and required next action. Urgent follow-up processing does not replenish the source pull request budget.
 
-Follow the [ready PR feedback and review check](../SKILL.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. In ordinary runs, report a queued or running review with the PR link at handoff and continue without waiting or polling. Retain the two-pass correction limit. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
+Follow the [ready PR feedback and review check](../stages/06_publish/guide.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. In ordinary runs, report a queued or running review with the PR link at handoff and continue without waiting or polling. Retain the two-pass correction limit. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
 
 ## 7. GitHub Update branch safety
 
@@ -146,7 +146,7 @@ Authoritative behavior references: [GitHub CLI `gh pr update-branch`](https://cl
 
 ## 8. Required review ledger and report data
 
-Keep these details as evidence; use SKILL.md section 9 to select actionable outcomes for the final summary rather than reproducing every ledger field in chat.
+Keep these details as evidence; use [section 9](../stages/07_report/guide.md) to select actionable outcomes for the final summary rather than reproducing every ledger field in chat.
 
 For every inventoried pull request, retain:
 
