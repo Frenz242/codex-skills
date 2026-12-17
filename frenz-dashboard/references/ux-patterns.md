@@ -16,16 +16,26 @@ The principles are captured here so normal use does not require access to WorkTr
 
 ## Collapsible navigation and reusable components
 
-- Every navigation menu must collapse and expand on desktop and mobile. Use the familiar three-line hamburger icon with a clearly labeled Menu button, `aria-expanded`, `aria-controls`, visible focus and keyboard activation. Keep the toggle reachable when collapsed; hidden items must leave the focus order.
-- Collapse the sidebar track itself so the main content gains its space. Keep view state above the menu component: toggling must preserve section, filters, sort, page, page size and open details without changing the URL.
-- On mobile, wrap menu items and long labels onto additional lines in normal document flow. Do not create an internally scrolling menu or merely hide its scrollbar while clipping content; allow normal page scrolling so every link remains reachable. Return focus to Menu when closing from within the navigation.
+- Use one reachable three-line hamburger button with an accessible Menu name, visible focus, `aria-expanded` reflecting the current mode and `aria-controls` pointing to the navigation. When a dashboard has shared left navigation, default to the expanded, grouped sidebar on desktop. Collapse it in place to a narrow, single-column Microsoft 365-style rail. Shrink the layout track so the report gains width. Choose sidebar and rail widths and the breakpoint from the report layout, label lengths and touch targets.
+- Render both modes from the same destination list, including Home and links added after load. Each icon remains a native link to its destination in one activation. Preserve link names and hrefs, group labels, order, branding and current-page semantics (`aria-current="page"`). Keep expanded-only appearance controls keyboard-reachable in the expanded sidebar, and retain the selected theme when switching modes.
+- Use distinct Microsoft Fluent UI System Icons by default. Map icons by stable destination ID so reordering, filtering or translating labels preserves identity. Bundle a pinned release or commit with its license notice. For an unknown destination, show a bundled fallback glyph and keep the link and its full accessible name. Hide decorative glyphs from assistive technology.
+- In the rail, keep the full label available to screen readers. Show it visually on hover and keyboard focus, let Escape dismiss it without moving focus, and keep it readable outside clipping containers. Use a visible shape such as an edge bar for the current page. Keep keyboard focus distinguishable from that marker in both themes and forced colors.
+- On a small screen, default to a closed menu and full-width report. Open labeled, touch-friendly links in normal page flow. Wrap long labels and let the page scroll through the last link. Closing from inside returns focus to Menu. Closed mobile links and hidden controls leave the tab order. Desktop rail links stay focusable.
+- Store the explicit desktop and mobile choices separately. At a breakpoint or reload, restore the choice for the active layout, or its default. Resizing alone must never save a new choice. If storage is blocked, unavailable or invalid, use usable defaults and keep changes in memory for the current page. Keep menu state outside shared URLs and above the menu component. Toggling preserves route, filters, sort, page, page size, open detail and scroll position as far as reflow permits.
 - Reuse Menu, table, sorting, pagination/page-size, detail and callout components wherever behavior matches. Share state validation and serialization rather than duplicating them per view; retain specialized components when their behavior differs.
+
+### Verify navigation
+
+Start at a filtered deep link. Toggle the hamburger, then check the URL, history length, report width, scroll and selected appearance. Follow Home and a late-loaded destination from the rail in one click each. Deep-link directly to the delayed destination and reload before its document arrives. Confirm the route, filters and active link resolve correctly. Exercise Back and Forward. Use different desktop and mobile choices, cross the breakpoint in both directions, reload in each layout and repeat with storage blocked.
+
+At short heights, narrow widths and browser zoom, reach the last link and read the longest label. Use the keyboard and a screen reader to check groups, link names, current page, focus return, Escape and the closed mobile tab order. Inspect both themes, forced colors, reduced motion and applicable print layouts. Record any environment or assistive technology you could not exercise.
 
 ## Self-documenting views
 
 - Explain tags, warnings and unique/domain terms in nearby plain-English info boxes or callouts. A new reader should understand the view without consulting its author.
 - Explain what a tag means and why it applies; for warnings, explain the trigger, practical effect and relevant next step. Define unusual terms where first used, including units or calculation rules when needed. Do not invent unresolved definitions or thresholds.
 - Repeated labels may use a shared adjacent legend. Expandable callouts can hold secondary details, but essential warning meaning and actions remain visible. Explanations must work with touch and keyboard, not only hover or color.
+- Use the same verified explanations in [guided help](guided-help.md) so a visitor can dismiss or skip the tour and still interpret the report.
 
 ## Sortable, paginated tables
 
