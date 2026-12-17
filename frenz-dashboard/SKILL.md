@@ -36,17 +36,17 @@ Recommend the initial period from the data cadence and decision. Use one visible
 Read [ux-patterns.md](references/ux-patterns.md) for the reusable design decisions and their source. Apply relevant patterns rather than copying the source dashboard's domain or full implementation:
 
 - Summary-to-detail hierarchy, comfortable cards and readable typography; navigation only where the sections warrant it.
-- For a shared left menu, start desktop with grouped links and collapse in place to a single-column Fluent icon rail. Start small screens with the menu closed. Use the [navigation patterns](references/ux-patterns.md#collapsible-navigation-and-reusable-components) for direct links, focus and independent preferences.
+- Make each dashboard navigation menu collapsible on desktop and mobile, with a toggle that stays reachable in either state. For a shared left menu, start desktop with grouped links and collapse in place to a single-column Fluent icon rail. Start small screens with the menu closed. Use the [navigation patterns](references/ux-patterns.md#collapsible-navigation-and-reusable-components) for direct links, focus and independent preferences.
 - Keep nearby plain-English callouts for tags, warnings and unusual terms. Offer a short first-visit introduction on landing and key views, and an on-demand tour for each distinct view. Follow [guided help](references/guided-help.md) when building or changing a view, its controls or the data it explains.
 - Sortable tables and pagination for every table list, with a rows-per-page selector that remembers the user's last explicit choice across the site.
 - System/Light/Dark modes with a visible selector and persisted preference.
 - Vivid semantic tokens for accents and data, readable neutral surfaces, named categories and exact values. Keep category identity consistent across views.
 - Shared scope, useful filters and discoverable reset behavior.
 - Click/tap detail that stays open, works with keyboard access and fits small screens.
-- Shareable query parameters restoring section, filters, sort, page, page size and open entry on direct load, reload and Back/Forward, without reverting saved records or replaying mutations.
+- Shareable links restore the section, filters, sort, page, page size and open entry on direct load, reload and Back/Forward without reverting saved records or replaying mutations. Use fragment routing when the host cannot serve a clean route directly.
 - Dismissible notices for missing entry IDs; closing details removes the entry parameter while preserving a directly opened view.
 
-Read [url-state-contract.md](references/url-state-contract.md) before implementing navigation or tables. Document the site's concrete URL contract and add the five regression tests described there. Reuse its state helper or equivalent project-native logic, along with shared Menu, table, pagination, detail and callout components where practical.
+Read [url-state-contract.md](references/url-state-contract.md) before implementing navigation or tables. Document the site's concrete URL contract and test the state and routing scenarios described there. Reuse its state helper or equivalent project-native logic, along with shared Menu, table, pagination, detail and callout components where practical.
 
 Suggest comparisons, exports or additional exploration controls only when they help the task. Editable records require a real user need and authorization; they are not a default dashboard feature.
 
@@ -63,7 +63,7 @@ Before handoff, validate the implemented behaviors that matter:
 - Exercise filtering, reset, detail dismissal, Back/Forward and reload. If mutations exist, verify that navigation neither undoes nor replays them.
 - Exercise the [navigation checks](references/ux-patterns.md#verify-navigation) and [guided help checks](references/guided-help.md#verify-guided-help). Record the affected views, states exercised, results and any unavailable checks at handoff.
 - Verify every table list sorts before pagination, has page-size controls, remembers explicit choices, honors shared URL values and clamps invalid pages after filtering. Check contextual explanations and accessible notice dismissal.
-- Test copied URLs in a fresh tab, malformed query values, direct-entry closing, missing IDs and history restoration. Run all five navigation regression scenarios from the URL contract against the site's implementation.
+- Test copied URLs in a fresh tab, malformed query values, direct-entry closing, missing IDs and history restoration. Exercise the URL contract against the site's routing mode on a host with the same direct-load behavior as production.
 - Run applicable documented validation commands. Visually inspect actual rendered output when building a dashboard, not just source code. Report unavailable checks and limitations accurately; viewport emulation is not a physical-device test.
 
 Deliver the dashboard and summarize the selected palette, charts and material validation results. When the current request is only a design or plan, deliver that artifact without silently expanding into implementation or deployment.
