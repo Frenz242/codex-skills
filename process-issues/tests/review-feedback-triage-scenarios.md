@@ -142,8 +142,12 @@ Check that the writer uses Full within the approved stage. A fresh reviewer gets
 
 ## Fixture 20 — Shared budget and changed revision
 
-The first correction comes from independent review. GitHub reports a second confirmed regression after readiness. Restore draft, verify and push the second fix. The last fresh review finds another blocker. With no other prerequisite, keep the draft, return the issue to `agent:ready` for the next invocation and prevent immediate readmission. If a required test environment is unavailable, use `agent:blocked`. A changed base or head invalidates old evidence. A new reviewer, retry or Yeet merge check cannot grant a third correction.
+The first correction comes from independent review. GitHub reports a second confirmed regression after readiness. Restore draft, verify and push the second fix. The last fresh review finds another blocker. With no other prerequisite, keep the draft, return the issue to `agent:ready` for the next invocation and prevent immediate readmission. If a required test environment is unavailable, use `agent:blocked`. A changed base or head invalidates old evidence. A new reviewer, retry or Yeet merge check cannot grant a third correction. On the next invocation retain `agent:ready` while the actionable draft is unclaimed. Recheck eligibility and the unresolved finding, then resume on the same authorized branch and mark active only when work begins.
 
 ## Fixture 21 — Fallback, ownership and handoff
 
 An authorized draft resumes with neither skill installed. Use the documented writer and fresh reviewer fallbacks. Missing independent capacity leaves the draft unverified. Inventory of a different author's PR permits no changes. For an opted-in review inspect the verdict, revision, fixes and decisions in the Hub, separate from GitHub review. A required delivery failure blocks readiness. An opt-out makes no Hub request.
+
+## Fixture 22 — Hub capacity
+
+Build a nonvisual bundle with 59 issue criteria and a passing review entry. Validate the key and bundle. Repeat with 60 issue criteria. Preserve all 60, summarize review in `summary.inspect` and point to PR Verification. A 61st row fails validation. Changing a decision changes the key. A retry with identical evidence preserves it.
