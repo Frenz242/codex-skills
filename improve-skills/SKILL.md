@@ -16,26 +16,11 @@ Improve reusable skills from generalized evidence. “No change needed” is suc
 - Do not implement a proposed new skill; create a human-gated feature request. Validated changes end in draft PRs. Never merge automatically.
 - `improve-skills` cannot weaken its own evidence, privacy, evaluation, draft-PR, or human-approval gates.
 
-## Review
+Dry runs are read-only throughout. Skip persistence, including post-run recording.
 
-1. Read applicable `AGENTS.md`, `README.md`, this skill, and needed references.
-2. Inspect Git status/branches/worktrees/remotes/identity and authoritative GitHub state. Synchronize per policy before mutation; preserve unrelated work.
-3. Inventory installed skills/versions and search skills, issues, and PRs before declaring missing capability.
-4. Start every review with the launcher's `--read-only review`. Pass `--skill NAME` for each known participant, including skills with no recorded runs. Report coverage, gaps and candidate findings. When coverage is thin, follow the scoped historical discovery procedure in the evidence reference. Detect `plugin-eval` and inspect its installed version before evaluation.
-5. Keep run source (`skill` or `agent`) separate from evidence target. Group by problem, target, content hash, and distinct run. Consider tier, context, recency, old versions, and counter-evidence; cluster aliases.
-6. Verify suggested groups against the underlying behavior, installed bundle, current default branch and existing issues or PRs. Classify ownership, link the disposition and check later evidence for recurrence on the affected version.
+## Workflow
 
-Always read [evidence-and-analysis.md](references/evidence-and-analysis.md). Before mutation, read [evaluation-and-publishing.md](references/evaluation-and-publishing.md). Read [observation-protocol.md](references/observation-protocol.md) for feedback work and [design-provenance.md](references/design-provenance.md) for methodology work.
-
-## Act
-
-For one existing target: freeze criteria/holdouts and baseline; make one focused change; rerun the same evaluation and protections. Keep only a measured net improvement. Follow the reference stopping rules.
-
-For a new skill: require three independent occurrences, or two unusually costly/risky ones; deduplicate by problem across skills/clusters/issues/PRs; verify distinct ownership and validation. Create/update at most three strong human-gated feature requests. Do not create the skill or implementation PR.
-
-Dry run: use global helper option `--read-only`; if no database exists, report no history without initializing it. Do not write telemetry, skills, Git, issues, or PRs.
-
-Report evidence/counts/versions, classification, backend, action or no-action, validation, limitations, and draft links without private observations.
+Read [CONTEXT.md](CONTEXT.md) for stage order, handoffs and checks. Begin with [Assess evidence](stages/01_review/CONTEXT.md). Follow the current stage's guide before acting. Keep the entry rules active and return here at completion.
 
 ## Post-run observation
 

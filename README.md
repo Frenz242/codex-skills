@@ -168,6 +168,10 @@ $improve-skills review recent skill performance
 
 Some skills deliberately require explicit invocation, while others also document natural-language requests that should activate them. Read the relevant `SKILL.md` for its trigger behavior, prerequisites, safeguards, and output expectations.
 
+### ICM for new projects
+
+When [ICM Architect](https://github.com/RinDig/icm-architect) is installed, `new-project` checks it against the upstream default branch and uses it to structure new workspaces. If missing, it offers installation. It reviews and summarizes changes before asking to update. See the [comparison and approval steps](new-project/references/icm-architect.md).
+
 ## Available Skills
 
 ### `frenz-dashboard`
@@ -214,64 +218,29 @@ See the [improve-skills README](improve-skills/README.md) for the architecture, 
 
 ## Repository Structure
 
-Each skill lives in its own directory at the repository root.
+[AGENTS.md](AGENTS.md) routes tasks to six skills. Each top-level skill is a separate ICM workflow. Start with its `SKILL.md`, use `CONTEXT.md` to find the next step, then read that step's contract and guide. For example, [project scope](new-project/stages/01_scope/CONTEXT.md) covers the architect decision before any layout is selected.
 
 ```text
-codex-skills/
-├── README.md
-├── LICENSE
-├── AGENTS.md
-│
-├── process-issues/
-│   ├── SKILL.md
-│   ├── scripts/
-│   ├── references/
-│   └── assets/
-│
-└── another-skill/
-    └── SKILL.md
+new-project/
+├── SKILL.md
+├── CONTEXT.md
+├── agents/
+├── stages/
+│   ├── 01_scope/
+│   │   ├── CONTEXT.md
+│   │   └── guide.md
+│   ├── 02_repository/
+│   ├── 03_structure/
+│   └── 04_handoff/
+├── references/
+└── scripts/
 ```
 
-A skill directory should contain:
-
-- `SKILL.md` — required skill definition and instructions.
-- `scripts/` — optional scripts used by the skill.
-- `references/` — optional supporting documentation or reference material.
-- `assets/` — optional templates or other static resources.
-- Other files only when they are directly required by that skill.
-
-Keep everything needed by a skill inside that skill's directory whenever practical.
+Keep run results in the consuming project. The installer preserves stage folders and supporting files. Existing managed copies need a refresh after the change reaches the default branch.
 
 ## Adding a Skill
 
-Create a new directory at the repository root:
-
-```text
-new-skill/
-```
-
-At minimum, add:
-
-```text
-new-skill/SKILL.md
-```
-
-Keep the skill self-contained. Supporting scripts, references, or assets should normally remain under the same directory.
-
-Example:
-
-```text
-new-skill/
-├── SKILL.md
-├── scripts/
-│   └── helper.ps1
-└── references/
-    └── examples.md
-```
-
-Do not modify existing skills merely to make their formatting or structure match a newly added skill.
-
-Every new reusable skill should include the repository's concise post-run observation footer described in `improve-skills/references/observation-protocol.md`. If persistence is inappropriate for that skill, document the opt-out and reason in its `SKILL.md`.
+Follow the [workspace contract](CONTEXT.md) and [contribution rules](_shared/contributing.md). Keep the skill self-contained and copy the [stage template](_templates/stage-CONTEXT.md) for each real handoff. Add the [observation footer](improve-skills/references/observation-protocol.md) or document why recording is inappropriate.
 
 ## Updating a Skill
 

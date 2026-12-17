@@ -1,0 +1,8 @@
+# New Project — verify the setup and hand off
+
+## Verify and hand off
+
+- Inspect the resulting structure and documentation for consistency with the actual project. Run documented checks appropriate to the changed surface and specialized skills; do not invent unrelated validation commands.
+- Verify the authoritative read/base remote and default branch by reading them back. When the push destination differs, verify and report it separately without implying permission to push to the base remote. Keep an acceptance record distinguishing completed, not applicable, and unverified requirements, with the evidence or exact limitation for each.
+- Review the diff for unintended files, secrets, unrelated changes, and generated noise. Complete authorized GitHub changes under the [ongoing completion agreement](../03_structure/guide.md#establish-ongoing-completion-and-configuration-records): update affected documentation, validate, commit, push, and create or update the PR within the selected workflow. Honor explicit scope and publication restrictions; report blocked steps. Use the explicitly authorized bootstrap procedure for the initial default-branch publication and feature branches thereafter. Never merge without explicit authorization.
+- Verify that root `AGENTS.md` leads to the ongoing working agreements. Summarize the project location, organization guide, chosen workflows, verified GitHub settings, validation, actual push/PR status, and any remaining user action. For externally configured projects, distinguish repository completion from reported application, publication, and testing. Do not describe a proposed or inaccessible setting as applied.
