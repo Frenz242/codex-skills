@@ -51,7 +51,7 @@ Use `process-issues` by default for projects backed by GitHub. First inspect exi
 4. For repositories using `process-issues`, run that skill's review-hub decision preflight during setup, including first-time repositories. Reuse an explicit existing opt-in/out; otherwise ask the user whether this repository should publish PR review evidence and videos to their private hub. Let `process-issues` own decision persistence, configuration discovery and publication safeguards. A missing config is undecided, not opted out. If Git is not initialized yet, retain the answer in the session and persist after authorized initialization; do not initialize merely to save this choice. If the skill is unavailable, retain/report the pending setup rather than silently choosing. This optional hub choice does not block independent project setup or override a scoped `process-issues` opt-out.
 5. Inspect other relevant installed codex-skills for actual project prerequisites. Briefly recommend applicable workflows and ask which missing setup to add, grouping related decisions when useful. Do not install every available workflow or interpret declining an optional workflow as a reason to stop. Report a genuinely necessary missing prerequisite specifically.
 
-For approved setup, use the current participating skill and repository conventions. Keep GitHub Issues as the permanent backlog and TODO inboxes as temporary capture unless the user explicitly selects another tracking policy. Opting out of `process-issues` alone does not authorize Linear synchronization. Do not duplicate issues or trigger unrelated backlog processing during setup.
+For approved setup, use the current participating skill and repository conventions. Keep GitHub Issues as the permanent backlog and TODO inboxes as temporary capture unless the user explicitly selects another tracking policy. Do not duplicate issues or trigger unrelated backlog processing during setup.
 
 ## Configure the target GitHub repository
 
@@ -81,14 +81,6 @@ gh api repos/OWNER/REPO --jq .delete_branch_on_merge
 ```
 
 Replace `OWNER/REPO` with the verified repository. Require a returned `true` before reporting success. This setting does not authorize merging pull requests or manually deleting existing branches.
-
-### Keep issue synchronization with Linear disabled by default
-
-Unless the user explicitly requests it, ensure the target repository is excluded from GitHub-to-Linear issue synchronization, including bidirectional synchronization. Inspect the relevant Linear integration's repository/team mappings and any applicable GitHub App, webhook, or automation configuration using current supported tools and access.
-
-Do not assume that absence of a webhook, a local `WORKFLOW.md`, or visible Linear issues proves synchronization is disabled. Do not invent a GitHub repository Boolean for this setting. Disable or exclude only the target repository's issue-sync mapping when supported and authorized; verify the resulting configuration. Preserve unrelated repositories, PR linking, and other integrations. If only a shared workspace-wide switch is available, explain its broader effect and ask before changing it.
-
-If the integration cannot be inspected or changed with available permissions, report issue synchronization as **not verified**, name the exact remaining check/action, and continue independent setup. Do not claim full setup completion while a required setting remains unverified. A user-requested exception should be recorded in the project's setup documentation without secrets.
 
 ## Document the actual repository
 

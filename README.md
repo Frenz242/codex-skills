@@ -182,7 +182,7 @@ See [`frenz-dashboard/SKILL.md`](frenz-dashboard/SKILL.md) for the complete skil
 
 ### `new-project`
 
-Sets up adaptable projects with local working storage, a concise organization guide, and verified GitHub defaults. Uses `process-issues` by default while honoring an explicit opt-out, asks about relevant workflow setup, and keeps issue synchronization with Linear disabled unless requested.
+Sets up adaptable projects with local working storage, a concise organization guide, and verified GitHub defaults. Uses `process-issues` by default, honors an explicit opt-out, and asks which other workflows to set up.
 
 See [`new-project/SKILL.md`](new-project/SKILL.md) for the complete skill instructions.
 
