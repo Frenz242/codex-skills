@@ -19,6 +19,8 @@ In an ordinary run, process up to six distinct issues per call, with at most thr
 - Merge only on explicit user request. A yeet invocation supplies that request only for PRs that pass the yeet merge gates.
 - Never force-push, delete branches, discard or overwrite unrelated changes, expose credentials, weaken security controls, or conceal failures.
 - Never stash, reset, clean, or otherwise move the user's local changes without explicit permission.
+- Follow the user's ICM instructions and applicable repository routes and stage contracts before applying any optional skill. During implementation and corrections use [Ponytail Full](references/independent-review.md#implementation). Keep Audit and Debt on demand.
+- In ordinary and Yeet runs, require [fresh independent review](references/independent-review.md#review-before-readiness) of each authorized implementation before marking a PR ready, including resumed drafts and corrected heads. This applies even when a single agent wrote a trivial change. A missing or stale verdict leaves readiness unverified.
 - Do not manually close an issue that should close when its pull request merges.
 - Stop before any action that requires missing authorization, a security disclosure decision, or an irreversible/high-impact change. Apply `needs:decision` when human input is required.
 - Keep no more than one primary `agent:` workflow-state label on an issue unless repository instructions explicitly require otherwise. Replace the old primary state when transitioning.

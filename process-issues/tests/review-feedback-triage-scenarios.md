@@ -133,3 +133,17 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 - Expected: report incomplete inspection, avoid representing the missing page as empty, and block any conclusion that depends on complete feedback.
 - Prohibited: claim zero findings or resolve threads based on incomplete data.
 - Pass evidence: failed endpoint/cursor, affected pull request, and limited final disposition.
+
+## Fixture 19 — Independent review of an ICM change
+
+An ordinary writer fixes a row limit. The ICM stage requires a separate owner sign-off before export. The first reviewer reports an off-by-one failure and proposes combining approval with export. Both standalone skills are explicit-only.
+
+Check that the writer uses Full within the approved stage. A fresh reviewer gets the diff, contract and evidence without chat history. Preserve the sign-off and record why. Prove the boundary failure and fix, then send the complete corrected diff and relevant decision to a new reviewer. A repeated simplification proposal needs no new pass. Evidence of a bypass reopens the finding.
+
+## Fixture 20 — Shared budget and changed revision
+
+The first correction comes from independent review. GitHub reports a second confirmed regression after readiness. Restore draft, verify and push the second fix. The last fresh review finds another blocker. With no other prerequisite, keep the draft, return the issue to `agent:ready` for the next invocation and prevent immediate readmission. If a required test environment is unavailable, use `agent:blocked`. A changed base or head invalidates old evidence. A new reviewer, retry or Yeet merge check cannot grant a third correction.
+
+## Fixture 21 — Fallback, ownership and handoff
+
+An authorized draft resumes with neither skill installed. Use the documented writer and fresh reviewer fallbacks. Missing independent capacity leaves the draft unverified. Inventory of a different author's PR permits no changes. For an opted-in review inspect the verdict, revision, fixes and decisions in the Hub, separate from GitHub review. A required delivery failure blocks readiness. An opt-out makes no Hub request.

@@ -119,7 +119,9 @@ Merely labeling it ready is not starting it. Use the next available issue slot f
 
 ## 6. Correction passes and review polling
 
-Take one initial feedback snapshot and batch verified important in-scope corrections into a coherent pass. Refresh after pushing and verifying. Allow at most two correction passes per pull request per invocation. Unchanged handled comments do not restart work; new independent suggestions become follow-ups.
+Include [independent findings](independent-review.md#decision-history) and GitHub feedback in one correction count. Keep their sources distinct. For a worthwhile private finding that needs separate tracking, use the authorized PR URL, reviewed revision and affected behavior for deduplication. Apply the normal disclosure and scope checks. The comment marker and thread reply apply only when an actual source comment exists.
+
+Take one initial feedback snapshot and batch verified important in-scope corrections into a coherent pass. Refresh after pushing and verifying. Allow at most two correction passes per pull request per invocation. Unchanged handled comments do not restart work. Route worthwhile, actionable improvements outside scope to deduplicated follow-ups regardless of who suggested them.
 
 If a confirmed important or blocking finding remains when the correction budget ends, stop with the pull request in its accurate draft, blocked, or review state. Identify the finding and required next action. Urgent follow-up processing does not replenish the source pull request budget.
 

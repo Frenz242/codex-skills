@@ -169,6 +169,14 @@ outcome fields on test steps when applicable. The bundle validator enforces the
 128 KiB runbook limit and schema. The current Site must include the inline
 renderer. Older text assets can still be read inline on the updated Site.
 
+## Report independent review
+
+For opted-in PRs use the [review ledger](independent-review.md#decision-history) at the existing publication milestones. In `summary.inspect` include the current independent verdict, short reviewed SHA, round count, unique findings by disposition and any remaining blocker or owner action. Preserve other inspection instructions. Keep configured GitHub review and CI in their own observation fields.
+
+Add an **Independent review** entry to `acceptance`. Use its `output` descriptions for concise, sanitized decisions, including the round, affected behavior, corrective commit and test, or reason and evidence for rejection. Link to the existing authorized evidence if more detail is needed. Use `verified` with a `passed` result only for a current passing review. Summarize resolved history in that result. For a pending, blocked, stale or unavailable review use `not verified` with a concrete limitation and accurate evidence results. Preserve all issue criteria and the owner's runbook.
+
+Read back the visible verdict, revision, decisions and outstanding actions. Changed decisions require a new evidence key even on the same head. Reuse unchanged evidence on retry. A Hub receipt establishes delivery only.
+
 ## Finalize the bundle
 
 `scripts/review-bundle.mjs` defines version 1. The synthetic manifest example
