@@ -123,7 +123,7 @@ Take one initial feedback snapshot and batch verified important in-scope correct
 
 If a confirmed important or blocking finding remains when the correction budget ends, stop with the pull request in its accurate draft, blocked, or review state. Identify the finding and required next action. Urgent follow-up processing does not replenish the source pull request budget.
 
-Follow the [ready PR feedback and review check](../SKILL.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. Ordinary polling ends on completion or after at most one minute total per PR per invocation. Retain the two-pass correction limit. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
+Follow the [ready PR feedback and review check](../SKILL.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. In ordinary runs, report a queued or running review with the PR link at handoff and continue without waiting or polling. Retain the two-pass correction limit. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
 
 ## 7. GitHub Update branch safety
 
@@ -157,7 +157,7 @@ For every inventoried pull request, retain:
 - follow-up issue identity and each direction of the link;
 - thread response/resolution state and remaining merge gates;
 - urgent notification and expedited-work state;
-- correction passes and polling time consumed; and
+- correction passes and observed review status; and
 - branch-update category, old/base/new SHAs, GitHub result, and post-update refresh evidence.
 
 Issue creation, a successful branch update, or checks from an old head never prove that a finding is fixed or a pull request is merge-ready.

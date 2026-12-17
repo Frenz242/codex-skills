@@ -291,7 +291,7 @@ In yeet mode, publish draft and subsequent [progress updates](yeet-mode.md#keep-
 Required evidence is captured/published/verified while draft, before entering
 that transition. Refresh head/status after the check; replace or explicitly
 invalidate stale evidence. Capture/publication never resets the two correction
-passes, the ordinary review polling budget, ownership limits or explicit merge authorization.
+passes, ownership limits or explicit merge authorization.
 
 Missing optional media does not erase independently verified code evidence.
 Missing required media/delivery stays not verified and follows existing draft/

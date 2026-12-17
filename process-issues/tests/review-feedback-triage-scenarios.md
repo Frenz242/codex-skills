@@ -74,9 +74,9 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 
 ### Review timing and a late PR comment
 
-- Ordinary PR already reviewed at its current head: inspect actionable feedback and hand off immediately. For a review completing after 12 seconds, finish polling on detection and process the findings.
-- Ordinary PR still running after one minute: do a final feedback refresh, report the running review with a link and leave the issue awaiting review. An unknown status is reported as unknown. A ready-again transition uses only the remaining polling budget.
-- Yeet PR with a completed current-head review and a newly edited actionable conversation comment: withhold merge, verify the claim, respond, and recheck feedback and review on the corrected head. A healthy pending review after one minute remains in progress in Yeet.
+- Ordinary PR already reviewed at its current head: inspect actionable feedback and hand off immediately.
+- Ordinary PR with review queued or running: check the current head immediately, then refresh feedback and status at handoff without waiting or polling. Report the observed status with the PR link and leave the issue awaiting review. Report an unknown status as unknown. If an in-scope correction makes the PR ready again, immediately check the corrected head and report its status the same way.
+- Yeet PR with a healthy pending review: keep monitoring the current head. If a completed review and a newly edited actionable conversation comment arrive, withhold merge, verify the claim, respond, and recheck feedback and review on the corrected head.
 
 ## Fixture 11: behind divergent branch with safe GitHub update
 
