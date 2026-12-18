@@ -298,8 +298,8 @@ automatic polling silently refreshes the gallery.
 In yeet mode, publish draft and subsequent [progress updates](yeet-mode.md#keep-the-pr-review-hub-current) throughout the run using this same publisher. Outside those progress updates, optional publication occurs after the ready feedback check finds no known blockers.
 Required evidence is captured/published/verified while draft, before entering
 that transition. Refresh head/status after the check; replace or explicitly
-invalidate stale evidence. Capture/publication never resets the two correction
-passes, ownership limits or explicit merge authorization.
+invalidate stale evidence. Capture and publication never reset the correction count,
+expand ownership or authorize a merge.
 
 Missing optional media does not erase independently verified code evidence.
 Missing required media/delivery stays not verified and follows existing draft/
