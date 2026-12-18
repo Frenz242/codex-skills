@@ -68,9 +68,8 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 ## Fixture 10: bounded correction loop
 
 - Given: the initial ready check and every recheck find a new confirmed in-scope blocker.
-- Ordinary run: continue past the second correction. Allow the tenth correction and its recheck (11 ready checks total). Refuse an eleventh correction.
-- Yeet run: allow the second correction and its recheck (three ready checks total). Refuse a third correction.
-- In either mode, record the passes, checks and outstanding finding. Keep the PR draft. If a check is clean, stop correcting immediately, even on the first check.
+- Run in both ordinary and Yeet modes. Continue past the second correction. Allow the tenth correction and its recheck (11 ready checks total). Refuse an eleventh correction.
+- Record the passes, checks and outstanding finding. Keep the PR draft. If a check is clean, stop correcting immediately, even on the first check.
 
 ### Review timing and a late PR comment
 
@@ -144,10 +143,9 @@ Check that the writer uses Full within the approved stage. A fresh reviewer gets
 
 The first correction comes from independent review. GitHub reports a second confirmed regression after readiness. Restore draft, verify and push the second fix. A fresh reviewer finds another blocker.
 
-- Ordinary run: fix it in pass 3. Continue only for new confirmed blockers. After nine total corrections, allow one more fix and send the full corrected diff to a fresh reviewer. A clean verdict permits normal readiness checks.
-- Yeet run: the review after pass 2 is already the final verification. Defer the third fix.
+In both modes, fix it in pass 3. Continue only for confirmed blockers. After nine total corrections, allow one more fix and send the full corrected diff to a fresh reviewer. A clean verdict permits normal readiness checks. In Yeet, a new blocker at the merge gate still prevents merge and cannot authorize pass 11.
 
-If a blocker remains at either limit, keep the draft, return the issue to `agent:ready` for the next invocation and prevent immediate readmission. If a required test environment is unavailable, use `agent:blocked`. A changed base or head invalidates old evidence. A new reviewer, retry or Yeet merge check cannot refill the budget. On the next invocation retain `agent:ready` while the actionable draft is unclaimed. Recheck eligibility and the unresolved finding, then resume on the same authorized branch and mark active only when work begins.
+If a blocker remains after pass 10, keep the draft, return the issue to `agent:ready` for the next invocation and prevent immediate readmission. If a required test environment is unavailable, use `agent:blocked`. A changed base or head invalidates old evidence. A new reviewer, retry or Yeet merge check cannot refill the budget. On the next invocation retain `agent:ready` while the actionable draft is unclaimed. Recheck eligibility and the unresolved finding, then resume on the same authorized branch and mark active only when work begins.
 
 ## Fixture 21 — Fallback, ownership and handoff
 
