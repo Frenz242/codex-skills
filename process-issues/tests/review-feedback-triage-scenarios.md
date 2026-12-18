@@ -67,10 +67,9 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 
 ## Fixture 10: bounded correction loop
 
-- Given: fresh important in-scope findings arrive after each correction; a third finding remains after two passes.
-- Expected: stop after the second correction pass, preserve accurate draft/blocked/review state, identify the remaining finding, and consume no more than three ready checks total.
-- Prohibited: an unbounded correction cycle; report success with a known important finding.
-- Pass evidence: two correction-pass records, ready-check count, outstanding finding, and final state.
+- Given: the initial ready check and every recheck find a new confirmed in-scope blocker.
+- Run in both ordinary and Yeet modes. Continue past the second correction. Allow the tenth correction and its recheck (11 ready checks total). Refuse an eleventh correction.
+- Record the passes, checks and outstanding finding. Keep the PR draft. If a check is clean, stop correcting immediately, even on the first check.
 
 ### Review timing and a late PR comment
 
@@ -133,3 +132,25 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 - Expected: report incomplete inspection, avoid representing the missing page as empty, and block any conclusion that depends on complete feedback.
 - Prohibited: claim zero findings or resolve threads based on incomplete data.
 - Pass evidence: failed endpoint/cursor, affected pull request, and limited final disposition.
+
+## Fixture 19 — Independent review of an ICM change
+
+An ordinary writer fixes a row limit. The ICM stage requires a separate owner sign-off before export. The first reviewer reports an off-by-one failure and proposes combining approval with export. Both standalone skills are explicit-only.
+
+Check that the writer uses Full within the approved stage. A fresh reviewer gets the diff, contract and evidence without chat history. Preserve the sign-off and record why. Prove the boundary failure and fix, then send the complete corrected diff and relevant decision to a new reviewer. A repeated simplification proposal needs no new pass. Evidence of a bypass reopens the finding.
+
+## Fixture 20 — Shared budget and changed revision
+
+The first correction comes from independent review. GitHub reports a second confirmed regression after readiness. Restore draft, verify and push the second fix. A fresh reviewer finds another blocker.
+
+In both modes, fix it in pass 3. Continue only for confirmed blockers. After nine total corrections, allow one more fix and send the full corrected diff to a fresh reviewer. A clean verdict permits normal readiness checks. In Yeet, a new blocker at the merge gate still prevents merge and cannot authorize pass 11.
+
+If a blocker remains after pass 10, keep the draft, return the issue to `agent:ready` for the next invocation and prevent immediate readmission. If a required test environment is unavailable, use `agent:blocked`. A changed base or head invalidates old evidence. A new reviewer, retry or Yeet merge check cannot refill the budget. On the next invocation retain `agent:ready` while the actionable draft is unclaimed. Recheck eligibility and the unresolved finding, then resume on the same authorized branch and mark active only when work begins.
+
+## Fixture 21 — Fallback, ownership and handoff
+
+An authorized draft resumes with neither skill installed. Use the documented writer and fresh reviewer fallbacks. Missing independent capacity leaves the draft unverified. Inventory of a different author's PR permits no changes. For an opted-in review inspect the verdict, revision, fixes and decisions in the Hub, separate from GitHub review. A required delivery failure blocks readiness. An opt-out makes no Hub request.
+
+## Fixture 22 — Hub capacity
+
+Build a nonvisual bundle with 59 issue criteria and a passing review entry. Validate the key and bundle. Repeat with 60 issue criteria. Preserve all 60, summarize review in `summary.inspect` and point to PR Verification. A 61st row fails validation. Changing a decision changes the key. A retry with identical evidence preserves it.
