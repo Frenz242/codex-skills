@@ -9,7 +9,8 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
+import glob
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('compare_skills', ROOT / 'update-skills/scripts/compare.py')
@@ -77,8 +78,67 @@ class UpdateSkillsTests(unittest.TestCase):
                     fields['st_mode'] = (result.st_mode & ~0o777) | modes[file]
                     return SimpleNamespace(**fields)
                 return result
-            with patch.object(Path, 'stat', posix_stat), patch.object(compare, 'os', SimpleNamespace(name='posix')):
+            with patch.object(Path, 'stat', posix_stat), patch.object(compare, 'os', SimpleNamespace(name='posix', scandir=os.scandir)):
                 yield
+
+    def test_unreadable_subtree_raises_instead_of_claiming_current(self):
+        installed = self.skill('installed')
+        upstream = self.skill('upstream')
+        hidden = installed / 'private'
+        hidden.mkdir()
+        (hidden / 'local.txt').write_text('local customization')
+        original = os.scandir
+        def denied(path):
+            if Path(path) == hidden:
+                raise PermissionError('synthetic unreadable subtree')
+            return original(path)
+        with ExitStack() as patches:
+            patches.enter_context(patch.object(os, 'scandir', denied))
+            if hasattr(glob, '_StringGlobber'):
+                patches.enter_context(patch.object(glob._StringGlobber, 'scandir', staticmethod(denied)))
+            with self.assertRaisesRegex(PermissionError, 'synthetic unreadable subtree'):
+                compare.compare(installed, upstream)
+
+    def test_unreadable_subtree_cli_exits_unsuccessfully(self):
+        installed = self.skill('installed')
+        upstream = self.skill('upstream')
+        (installed / 'private').mkdir()
+        (installed / 'private/local.txt').write_text('local customization')
+        code = '''import glob, os, pathlib, runpy, sys
+original = os.scandir
+def denied(path):
+    if pathlib.Path(path).name == 'private':
+        raise PermissionError('synthetic unreadable subtree')
+    return original(path)
+os.scandir = denied
+if hasattr(glob, '_StringGlobber'):
+    glob._StringGlobber.scandir = staticmethod(denied)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+'''
+        result = subprocess.run([sys.executable, '-B', '-c', code,
+                                 str(ROOT / 'update-skills/scripts/compare.py'), 'compare',
+                                 str(installed), str(upstream)], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn('synthetic unreadable subtree', result.stderr)
+        self.assertNotIn('"status": "current"', result.stdout)
+
+    def test_unreadable_inventory_root_is_unverified(self):
+        root = self.root / 'skills'
+        root.mkdir()
+        original_scan, original_list = os.scandir, os.listdir
+        def scan(path):
+            if Path(path) == root:
+                raise PermissionError('synthetic unreadable root')
+            return original_scan(path)
+        def listing(path):
+            if Path(path) == root:
+                raise PermissionError('synthetic unreadable root')
+            return original_list(path)
+        with patch.object(os, 'scandir', scan), patch.object(os, 'listdir', listing):
+            result = compare.inventory([root])
+        self.assertEqual(result[0]['status'], 'not verified')
+        self.assertIn('synthetic unreadable root', result[0]['error'])
 
     def test_execute_only_upstream_changes_are_visible_for_owner_group_and_other(self):
         installed = self.skill('installed')

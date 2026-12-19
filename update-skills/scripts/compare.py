@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 
 
 def linked(path):
@@ -13,19 +14,29 @@ def linked(path):
 
 def tree(path):
     path = Path(path).resolve(strict=True)
-    if not (path / 'SKILL.md').is_file():
+    if not stat.S_ISREG((path / 'SKILL.md').stat().st_mode):
         raise ValueError('Missing SKILL.md')
     result = {}
-    for entry in sorted(path.rglob('*')):
-        if '.git' in entry.relative_to(path).parts:
-            continue
-        if linked(entry):
-            raise ValueError('Embedded link needs manual inspection: ' + str(entry))
-        if entry.is_file():
-            result[entry.relative_to(path).as_posix()] = {
-                'sha256': hashlib.sha256(entry.read_bytes()).hexdigest(),
-                'executable': entry.stat().st_mode & 0o111 if os.name != 'nt' else None,
-            }
+    def visit(directory):
+        # scandir/stat errors must propagate: an incomplete tree cannot prove currency.
+        with os.scandir(directory) as entries:
+            children = sorted((Path(item.path) for item in entries))
+        for entry in children:
+            if entry.name == '.git':
+                continue
+            info = entry.stat(follow_symlinks=False)
+            if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+                raise ValueError('Embedded link needs manual inspection: ' + str(entry))
+            if stat.S_ISDIR(info.st_mode):
+                visit(entry)
+            elif stat.S_ISREG(info.st_mode):
+                result[entry.relative_to(path).as_posix()] = {
+                    'sha256': hashlib.sha256(entry.read_bytes()).hexdigest(),
+                    'executable': info.st_mode & 0o111 if os.name != 'nt' else None,
+                }
+            else:
+                raise ValueError('Unsupported file type: ' + str(entry))
+    visit(path)
     return result
 
 
@@ -55,7 +66,13 @@ def inventory(roots):
                 try:
                     is_alias = linked(path)
                     resolved = path.resolve(strict=True)
-                    if resolved.is_dir() and (resolved / 'SKILL.md').is_file():
+                    if not stat.S_ISDIR(resolved.stat().st_mode):
+                        continue
+                    try:
+                        entry_info = (resolved / 'SKILL.md').stat()
+                    except FileNotFoundError:
+                        continue
+                    if stat.S_ISREG(entry_info.st_mode):
                         records.append({'name': path.name, 'path': str(path.absolute()),
                                         'resolved': str(resolved),
                                         'method': 'link: inspect owner' if is_alias else 'plain: inspect metadata',
