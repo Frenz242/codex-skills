@@ -43,6 +43,8 @@ https://github.com/user-attachments/assets/40c907f1-059a-4675-8059-23e9d9a9b9f6
 
 ## Installation
 
+Say `$update-skills` to [review installed skill updates](update-skills/SKILL.md) across user, project and host-managed locations, including third-party and manual copies. It compares full skill contents at pinned upstream revisions, explains changes and asks which specific actions you approve before applying them through their owning installer. It also checks ICM Architect and Ponytail independently and offers either missing skill without treating Ponytail Review as a substitute. Unknown sources and customized copies are preserved.
+
 Use Git to download and update the installer, then use its menu to install or update selected skills from the current GitHub `main`. The installer supports Windows, macOS, Linux, and WSL. It downloads managed skill snapshots separately from your clone.
 
 ### New machine
