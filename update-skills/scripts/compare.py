@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import stat
 
 
 def linked(path):
@@ -25,7 +24,7 @@ def tree(path):
         if entry.is_file():
             result[entry.relative_to(path).as_posix()] = {
                 'sha256': hashlib.sha256(entry.read_bytes()).hexdigest(),
-                'executable': bool(entry.stat().st_mode & stat.S_IXUSR) if os.name != 'nt' else None,
+                'executable': entry.stat().st_mode & 0o111 if os.name != 'nt' else None,
             }
     return result
 

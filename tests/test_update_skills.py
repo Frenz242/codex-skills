@@ -7,6 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('compare_skills', ROOT / 'update-skills/scripts/compare.py')
@@ -57,6 +60,47 @@ class UpdateSkillsTests(unittest.TestCase):
         (original.parent / 'unrelated.md').write_text('irrelevant')
         self.assertEqual(compare.compare(installed, original)['status'], 'current')
         self.assertFalse(compare.compare(installed, original)['baseline_known'])
+
+    @contextmanager
+    def execute_modes(self, modes):
+        if os.name != 'nt':
+            for file, mode in modes.items():
+                file.chmod(mode)
+            yield
+        else:
+            # Windows cannot chmod POSIX bits: emulate only that filesystem boundary.
+            original_stat = Path.stat
+            def posix_stat(file, *args, **kwargs):
+                result = original_stat(file, *args, **kwargs)
+                if file in modes:
+                    fields = {name: getattr(result, name) for name in dir(result) if name.startswith('st_')}
+                    fields['st_mode'] = (result.st_mode & ~0o777) | modes[file]
+                    return SimpleNamespace(**fields)
+                return result
+            with patch.object(Path, 'stat', posix_stat), patch.object(compare, 'os', SimpleNamespace(name='posix')):
+                yield
+
+    def test_execute_only_upstream_changes_are_visible_for_owner_group_and_other(self):
+        installed = self.skill('installed')
+        upstream = self.skill('upstream')
+        for bit in (0o100, 0o010, 0o001):
+            with self.subTest(execute_bit=oct(bit)), self.execute_modes({
+                    installed / 'run.py': 0o644, upstream / 'run.py': 0o644 | bit}):
+                result = compare.compare(installed, upstream)
+                self.assertEqual(result['status'], 'update available')
+                self.assertEqual(result['modified'], ['run.py'])
+
+    def test_execute_only_local_edits_are_preserved_for_owner_group_and_other(self):
+        installed = self.skill('installed')
+        original = self.skill('original')
+        upstream = self.skill('upstream')
+        for bit in (0o100, 0o010, 0o001):
+            with self.subTest(execute_bit=oct(bit)), self.execute_modes({
+                    installed / 'run.py': 0o644 | bit, original / 'run.py': 0o644,
+                    upstream / 'run.py': 0o644}):
+                result = compare.compare(installed, upstream, compare.tree(original))
+                self.assertEqual(result['local_changes'], ['run.py'])
+                self.assertEqual(result['status'], 'locally edited')
 
     def test_unknown_and_unavailable_sources_do_not_hide_other_copies(self):
         known = self.skill('skills/known')
