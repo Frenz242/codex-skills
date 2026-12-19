@@ -1,0 +1,137 @@
+"""Synthetic installed-copy scenarios; never touches real installations or network."""
+import importlib.util
+import json
+from pathlib import Path
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('compare_skills', ROOT / 'update-skills/scripts/compare.py')
+compare = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(compare)
+
+
+class UpdateSkillsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def skill(self, name, script='old'):
+        path = self.root / name
+        path.mkdir(parents=True)
+        (path / 'SKILL.md').write_text('---\nname: demo\ndescription: fixture\n---\n# Demo\n', encoding='utf-8')
+        (path / 'run.py').write_text(script, encoding='utf-8')
+        return path
+
+    def link(self, source, destination):
+        if os.name == 'nt':
+            env = dict(os.environ, SKILL_TEST_SOURCE=str(source), SKILL_TEST_DEST=str(destination))
+            subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+                            "$ErrorActionPreference='Stop'; New-Item -ItemType Junction -Path $env:SKILL_TEST_DEST -Target $env:SKILL_TEST_SOURCE | Out-Null"],
+                           check=True, env=env, capture_output=True)
+        else:
+            destination.symlink_to(source, target_is_directory=True)
+
+    def test_full_tree_script_change_removal_and_customization(self):
+        original = self.skill('original')
+        installed = self.skill('installed')
+        upstream = self.skill('upstream', 'new')
+        (original / 'removed.txt').write_text('old')
+        (installed / 'removed.txt').write_text('old')
+        (upstream / 'reference.md').write_text('added')
+        result = compare.compare(installed, upstream, compare.tree(original))
+        self.assertEqual(result['status'], 'update available')
+        self.assertEqual(result['modified'], ['run.py'])
+        self.assertEqual(result['removed'], ['removed.txt'])
+        self.assertEqual(result['added'], ['reference.md'])
+        (installed / 'run.py').write_text('custom')
+        self.assertEqual(compare.compare(installed, upstream, compare.tree(original))['status'], 'locally edited')
+
+    def test_unrelated_repository_change_is_current(self):
+        original = self.skill('repository/skill')
+        installed = self.skill('installed')
+        (original.parent / 'unrelated.md').write_text('irrelevant')
+        self.assertEqual(compare.compare(installed, original)['status'], 'current')
+        self.assertFalse(compare.compare(installed, original)['baseline_known'])
+
+    def test_unknown_and_unavailable_sources_do_not_hide_other_copies(self):
+        known = self.skill('skills/known')
+        unknown = self.skill('skills/unknown')
+        result = compare.inventory([known.parent, self.root / 'absent'])
+        self.assertEqual([r.get('name') for r in result[:2]], ['known', 'unknown'])
+        self.assertEqual(result[2]['status'], 'root absent')
+        with self.assertRaises(FileNotFoundError):
+            compare.compare(unknown, self.root / 'unavailable-source')
+        self.assertEqual(compare.compare(known, known)['status'], 'current')
+
+    def test_aliases_and_broken_links_are_accounted_for(self):
+        skill = self.skill('skills/real')
+        self.link(skill, skill.parent / 'alias')
+        target = self.root / 'missing'
+        target.mkdir()
+        self.link(target, skill.parent / 'broken')
+        target.rmdir()
+        result = {r['name']: r for r in compare.inventory([skill.parent])}
+        self.assertEqual(result['alias']['resolved'], str(skill.resolve()))
+        self.assertEqual(result['broken']['status'], 'not verified')
+
+    def test_embedded_links_require_inspection(self):
+        skill = self.skill('skill')
+        self.link(self.root, skill / 'escape')
+        with self.assertRaisesRegex(ValueError, 'Embedded link'):
+            compare.tree(skill)
+
+    def test_partial_approval_preserves_refusal_and_moving_revision(self):
+        proposals = [dict(copy=name, repository='fixture', subtree=name, revision='a' * 40,
+                          installed_files={}, upstream_files={'SKILL.md': name})
+                     for name in ('icm-architect', 'ponytail')]
+        self.assertEqual(compare.approved_actions(proposals, []), [])
+        self.assertEqual(compare.approved_actions(proposals, [proposals[1]]), [proposals[1]])
+        self.assertEqual(compare.approved_actions(proposals, proposals), proposals)
+        moved = [dict(p, revision='b' * 40) for p in proposals]
+        self.assertEqual(compare.approved_actions(moved, proposals), [])
+        changed = [dict(p, upstream_files={'SKILL.md': 'changed'}) for p in proposals]
+        self.assertEqual(compare.approved_actions(changed, proposals), [])
+
+    def test_review_alone_still_needs_ponytail_and_missing_choices_are_independent(self):
+        self.skill('skills/ponytail-review')
+        names = {r['name'] for r in compare.inventory([self.root / 'skills'])}
+        missing = {'icm-architect', 'ponytail'} - names
+        self.assertEqual(missing, {'icm-architect', 'ponytail'})
+        proposals = [{'copy': n, 'revision': 'a' * 40} for n in sorted(missing)]
+        for approvals in ([], proposals[:1], proposals[1:], proposals):
+            self.assertEqual(compare.approved_actions(proposals, approvals), approvals)
+
+    def test_real_owning_installer_changes_only_approved_skill_and_second_check_is_current(self):
+        source = self.root / 'source'
+        first = self.skill('source/first')
+        second = self.skill('source/second')
+        destination, store = self.root / 'active', self.root / 'store'
+        def install(names):
+            subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/install_skills.py'),
+                            '--source', str(source), '--dest', str(destination), '--store', str(store),
+                            '--skills', *names], check=True, capture_output=True, text=True)
+        install(['first', 'second'])
+        unchanged = compare.tree(destination / 'second')
+        baseline = compare.tree(destination / 'first')
+        (first / 'run.py').write_text('new-script-only')
+        (second / 'run.py').write_text('unapproved-update')
+        proposal = dict(copy='first', revision='a' * 40, installed_files=baseline,
+                        upstream_files=compare.tree(first))
+        selected = compare.approved_actions([proposal], [dict(proposal)])
+        install([p['copy'] for p in selected])
+        self.assertEqual(compare.compare(destination / 'first', first)['status'], 'current')
+        self.assertEqual(compare.tree(destination / 'second'), unchanged)
+        self.assertEqual(compare.compare(destination / 'second', second)['status'], 'update available')
+        report = subprocess.run([sys.executable, '-B', str(ROOT / 'update-skills/scripts/compare.py'),
+                                 'compare', str(destination / 'first'), str(first)],
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(report.stdout)['status'], 'current')
+
+
+if __name__ == '__main__':
+    unittest.main()
