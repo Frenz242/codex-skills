@@ -51,7 +51,7 @@ Check GitHub code review and actionable feedback whenever handing off a ready PR
 5. Mark the pull request ready again only after all confirmed important findings are fixed and verified and no blocking feedback remains. Snapshot the corrected head and repeat the immediate review and feedback check.
 6. If an important finding cannot be fixed within the authorized scope, requires a human decision, or cannot be verified, keep the pull request draft and use `agent:blocked`, `needs:decision`, or the other applicable state. Report the exact comment, impact, and required next action instead of declaring the pull request ready.
 
-Permit the initial ready check and one recheck after each of the two allowed correction passes. If important findings remain, preserve the accurate PR and issue states and report the remaining work.
+Check readiness initially and once after each correction that returns the PR to ready, including the last pass allowed by the [shared correction limit](../../references/review-feedback-triage.md#6-correction-passes-and-review-polling). If important findings remain, preserve the accurate PR and issue states and report the remaining work.
 
 When implementation is complete, the change is coherent and reviewable, acceptance evidence is recorded, and every required verification step has passed:
 
