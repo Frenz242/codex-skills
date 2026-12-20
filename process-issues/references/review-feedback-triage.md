@@ -127,7 +127,7 @@ Take one initial feedback snapshot and batch verified important in-scope correct
 
 If a confirmed important or blocking finding remains when the correction budget ends, stop with the pull request in its accurate draft, blocked, or review state. Identify the finding and required next action. Urgent follow-up processing does not replenish the source pull request budget.
 
-Follow the [ready PR feedback and review check](../stages/06_publish/guide.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. In ordinary runs, report a queued or running review with the PR link at handoff and continue without waiting or polling. Retain the two-pass correction limit. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
+Follow the [ready PR feedback and review check](../stages/06_publish/guide.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. In ordinary runs, report a queued or running review with the PR link at handoff and continue without waiting or polling. Both modes use the shared correction limit above. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
 
 ## 7. GitHub Update branch safety
 
