@@ -12,6 +12,7 @@ This repository is an ICM umbrella for independent skills. Start with the task b
 | Triage and implement GitHub issues | [Process Issues](process-issues/SKILL.md) |
 | Reconcile a merged pull request | [Sync After Merge](sync-after-merge/SKILL.md) |
 | Evaluate skill performance on explicit request | [Improve Skills](improve-skills/SKILL.md) |
+| Review and approve installed skill updates | [Update Skills](update-skills/SKILL.md) |
 
 ## Maintain the workspace
 
