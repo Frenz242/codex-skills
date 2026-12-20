@@ -169,6 +169,14 @@ outcome fields on test steps when applicable. The bundle validator enforces the
 128 KiB runbook limit and schema. The current Site must include the inline
 renderer. Older text assets can still be read inline on the updated Site.
 
+## Report independent review
+
+For opted-in PRs use the [review ledger](independent-review.md#decision-history) at the existing publication milestones. In `summary.inspect` include the current independent verdict, short reviewed SHA, round count, unique findings by disposition and any remaining blocker or owner action. Preserve other inspection instructions. Keep configured GitHub review and CI in their own observation fields.
+
+Use one **Independent review** entry in `acceptance` when space permits. At the 60-criterion limit, keep all issue rows and use `summary.inspect` with a reference to PR Verification instead. Keep the summary within 4,000 characters and put detailed decisions in the authorized handoff when needed. Use its `output` descriptions for concise, sanitized decisions, including the round, affected behavior, corrective commit and test, or reason and evidence for rejection. Link to the existing authorized evidence if more detail is needed. Use `verified` with a `passed` result only for a current passing review. Summarize resolved history in that result. For a pending, blocked, stale or unavailable review use `not verified` with a concrete limitation and accurate evidence results. Preserve all issue criteria and the owner's runbook.
+
+Read back the visible verdict, revision, decisions and outstanding actions. Changed decisions require a new evidence key even on the same head. Reuse unchanged evidence on retry. A Hub receipt establishes delivery only.
+
 ## Finalize the bundle
 
 `scripts/review-bundle.mjs` defines version 1. The synthetic manifest example
@@ -290,8 +298,8 @@ automatic polling silently refreshes the gallery.
 In yeet mode, publish draft and subsequent [progress updates](yeet-mode.md#keep-the-pr-review-hub-current) throughout the run using this same publisher. Outside those progress updates, optional publication occurs after the ready feedback check finds no known blockers.
 Required evidence is captured/published/verified while draft, before entering
 that transition. Refresh head/status after the check; replace or explicitly
-invalidate stale evidence. Capture/publication never resets the two correction
-passes, ownership limits or explicit merge authorization.
+invalidate stale evidence. Capture and publication never reset the correction count,
+expand ownership or authorize a merge.
 
 Missing optional media does not erase independently verified code evidence.
 Missing required media/delivery stays not verified and follows existing draft/
