@@ -2,6 +2,8 @@
 
 ## 9. Report the run
 
+Before handoff, [verify native fields](../../references/issue-board.md) against final labels, including on a no-work run. Include meaningful changes and unresolved gaps in the summary. Keep detailed counts and exceptions in the ledger.
+
 When evidence publication succeeds, include the verified direct review link and exact outstanding viewing/phone action. On failure, report the precise delivery limitation separately from code/PR state; never invent a URL or claim local artifacts were delivered. If the review-hub choice remains unanswered or an opted-in setup/capture/publication step is incomplete, explicitly report that status and the next action. Distinguish screenshots, video capture, hub-entry creation and verified delivery; do not silently replace hub delivery with a branch preview. A saved opt-out needs no repeated question or routine warning.
 
 End with a short, action-first summary in plain language, not a workflow-report table. Lead with the outcome and actual PR state, linking relevant PRs or issues. Make clear whether work is ready for review, blocked, or waiting only on merge.

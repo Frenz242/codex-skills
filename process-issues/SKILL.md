@@ -15,6 +15,8 @@ In an ordinary run, process up to six distinct issues per call, with at most thr
 
 ## Non-negotiable safeguards
 
+- Keep labels authoritative. Follow [native issue fields](references/issue-board.md) on every run, after issue creation and every workflow or type transition, including feedback, blockers and early exits. Never grant work permission from a board move.
+
 - Use `gh` and Git commands for GitHub operations instead of browser automation. For web evidence use Codex's built-in browser; prefer its built-in terminal for terminal projects. Other project capture may use computer use within existing session permissions, requesting additional access only when needed. Supported Sites operations may use their native tools.
 - In ordinary and Yeet runs, resolve the [authorized integration branch](references/integration-branch.md) first. [Check the live target](references/integration-branch.md#check-the-live-target) before any PR mutation, merge, auto-merge or queue entry. Stop on ambiguity or drift.
 - Merge only on explicit user request. Yeet supplies that request only for qualifying integration PRs. It never grants separate production, retargeting or deployment permission.

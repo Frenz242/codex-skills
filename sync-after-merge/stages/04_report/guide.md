@@ -11,7 +11,7 @@ Give a concise report with:
 - local branch/state before and after synchronization;
 - authoritative remote/default branch and the commit now synchronized locally;
 - relevant merged PR numbers, titles, and merge commits or URLs;
-- issues changed and the exact body, dependency, label, status, checklist, comment, or closure changes;
+- issues changed and the exact body, dependency, label, native Status and Type, checklist, comment, or closure changes, including skipped or unverified fields;
 - issues now ready to work on;
 - issues still waiting on merge and the exact PR, branch, implementation, or dependency awaited;
 - issues needing human review and the exact action required;
