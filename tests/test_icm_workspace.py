@@ -48,6 +48,17 @@ class WorkspaceTests(unittest.TestCase):
                     else:
                         self.assertIn("](../../SKILL.md#post-run-observation)", contract)
 
+    def test_new_project_handoff_routes_to_maintenance_instructions(self):
+        stages = ROOT / "new-project" / "stages"
+        handoff = read(stages / "04_handoff" / "guide.md")
+        self.assertIn("](../03_structure/guide.md#keep-icm-current)", handoff)
+        setup = read(stages / "03_structure" / "guide.md")
+        agreement = setup.split("## Keep ICM current\n", 1)[-1].split("\n## ", 1)[0]
+        for term in ("local projects", "by default", "AGENTS.md", "same change",
+                     "stage contracts", "impact routes", "indexes", "walk", "no ICM impact"):
+            with self.subTest(term=term):
+                self.assertIn(term, agreement)
+
     def test_local_heading_targets_survive_section_moves(self):
         sources = [ROOT / "AGENTS.md", ROOT / "CONTEXT.md"]
         for skill in skills():
