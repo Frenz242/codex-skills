@@ -1,6 +1,6 @@
 # Choose Fluent v9 components by task
 
-Use only the patterns that serve the view. Check the project's installed types and [v9 Storybook](https://react.fluentui.dev/) before assuming a prop exists. Prefer the public suite exports, then compose Fluent primitives. Share the project's existing controls where they fit.
+Start with what the user needs to do. Consider the full [Fluent UI React v9 catalog](https://react.fluentui.dev/), including components absent from the examples below. Choose by interaction, accessibility, available space and fit with the host. Reuse compatible project controls and verify the installed public APIs. Before adding another library, check whether a Fluent component or a composition of Fluent primitives already meets the need.
 
 ## Navigate between views
 

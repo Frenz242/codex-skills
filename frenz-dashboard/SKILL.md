@@ -7,7 +7,7 @@ description: "Create or redesign interactive dashboards with Frenz's preferred U
 
 Build a dashboard that answers the user's questions and makes its underlying values easy to inspect. Preserve the interaction principles in the workflow while adapting the layout and visualizations to the actual data. Do not require every site to look unique.
 
-Use **Fluent UI React Components v9** (`@fluentui/react-components`) by default. Start with Fluent controls and composition. Prefer [bklit-ui for advanced charts](references/chart-selection.md#choose-the-renderer) and consider [Kokonut UI for richer interactions](references/fluent-components.md#when-fluent-composition-falls-short) when a specific need warrants it. Explain any departure from Fluent in terms of the task or host constraints.
+Use **Fluent UI React Components v9** (`@fluentui/react-components`) by default. Choose any component or combination from the [full Fluent v9 catalog](https://react.fluentui.dev/) that best serves the user's task. All component examples in this skill are optional and non-exhaustive. Prefer [bklit-ui for advanced charts](references/chart-selection.md#choose-the-renderer) and consider [Kokonut UI for richer interactions](references/fluent-components.md#when-fluent-composition-falls-short) when a specific need warrants it. Explain any departure from Fluent in terms of the task or host constraints.
 
 ## Workflow
 

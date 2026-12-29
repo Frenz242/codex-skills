@@ -2,7 +2,7 @@
 
 ## Apply the UX
 
-Map the main tasks to [Fluent v9 components](../../references/fluent-components.md). Use the relevant sections for navigation, filters, help and feedback. Record which state belongs to the route, which is a saved preference and which is temporary. For anchored controls identify the trigger, target, dismissal and focus destination.
+Select controls for each task from the full Fluent UI React v9 catalog. Consult the [component examples](../../references/fluent-components.md) when relevant. Record which state belongs to the route, which is a saved preference and which is temporary. For anchored controls identify the trigger, target, dismissal and focus destination.
 
 Consult the relevant sections of [ux-patterns.md](../../references/ux-patterns.md) for the reusable design decisions and their source. Apply the patterns to the current data and audience.
 
