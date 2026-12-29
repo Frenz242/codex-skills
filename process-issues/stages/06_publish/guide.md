@@ -9,6 +9,7 @@
    - addressed issue numbers;
    - a `## Verification` section that separately records automated checks, runtime or behavioral commands, output or artifact review, and the acceptance-evidence ledger;
      For each regression test required by [section 7](../05_verify/guide.md), step 2, identify the issue or criterion, test name and path, buggy and fixed revisions, and commands. Give the observed baseline failure that demonstrates the defect, the fixed pass, and how the ordinary suite discovered and passed the test. For an exception, include its limitations, substitute evidence and approval status. Record required runtime and artifact evidence separately.
+   - an **ICM impact** entry in Verification summarizing the [assessment](../05_verify/guide.md#icm-impact) for this revision, including any no-impact or not-applicable reason. Use only details safe to publish. Require current evidence and independent confirmation before readiness. Missing evidence, stale affected guidance or a failed required check blocks readiness;
    - exact failures, checks not run, criteria marked `not verified`, and runtime steps marked `not applicable` with reasons;
    - risks and limitations;
    - migration, compatibility, or security notes when safe and applicable; and

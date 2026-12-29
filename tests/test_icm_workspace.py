@@ -59,6 +59,20 @@ class WorkspaceTests(unittest.TestCase):
             with self.subTest(term=term):
                 self.assertIn(term, agreement)
 
+    def test_issue_workflow_routes_writers_publishers_and_reviewers_to_icm_impact(self):
+        skill = ROOT / "process-issues"
+        guide = skill / "stages/05_verify/guide.md"
+        for source in (skill / "SKILL.md", guide, skill / "stages/06_publish/guide.md",
+                       skill / "references/independent-review.md"):
+            with self.subTest(source=source.name):
+                links = re.findall(r"\]\(([^()#]*)#icm-impact\)", read(source))
+                self.assertIn(guide, [(source.parent / link).resolve() if link else source
+                                      for link in links])
+        section = read(guide).split("### ICM impact\n", 1)[1].split("\n### ", 1)[0]
+        for term in ("Before editing", "same change", "no impact", "not applicable",
+                     "not verified", "PR draft"):
+            self.assertIn(term, section)
+
     def test_local_heading_targets_survive_section_moves(self):
         sources = [ROOT / "AGENTS.md", ROOT / "CONTEXT.md"]
         for skill in skills():
