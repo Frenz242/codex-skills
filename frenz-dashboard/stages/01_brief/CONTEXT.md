@@ -13,7 +13,7 @@
 
 ## Outputs
 
-`01_brief/result.md` in the run folder holds the decision, data grain, horizon and agreed design preferences.
+`01_brief/result.md` in the run folder holds the decision, data grain, horizon, agreed design preferences, host and UI stack constraints.
 
 ## Check
 

@@ -5,6 +5,7 @@ These are starting preferences, not mandatory styling for every project. Explici
 | Area | Default |
 | --- | --- |
 | Interview | Short, recommendation-led; cover purpose, data, audience and changed preferences. Reuse answers already provided. |
+| UI system | [Fluent UI React Components v9](../SKILL.md#frenz-dashboard) with [task-specific controls](fluent-components.md) and [theme tokens](fluent-foundations.md#theme-and-data-colors). |
 | Palette | Suggest a palette for each dashboard. Favor bright, vivid colors that pop. Avoid muddy or muted accent/data colors unless requested. Reusing a successful palette is welcome; uniqueness is not a goal. |
 | Surfaces | Readable neutral light/dark surfaces and text support the vivid accents. The bright-color preference does not mean saturating every background or using low-contrast text. |
 | Theme | Follow the system initially, with visible System/Light/Dark choices and a persistent preference. |
@@ -19,7 +20,7 @@ These are starting preferences, not mandatory styling for every project. Explici
 | Period | Recommend from data cadence and purpose; one shared date control across applicable views. Six months is an option for activity analysis, not a universal default. |
 | Interaction | Useful filters, persistent click/tap details, keyboard access, and Back/Forward plus reload restoring the view. |
 | Extras | Suggest exports and comparisons when helpful. Add editing only for an authorized need. |
-| Charts | Choose from the analytical question, data shape and valid aggregation; no required chart lineup. |
+| Charts | Choose from the analytical question, data shape and valid aggregation. There is no required chart lineup. Check [renderer fit](chart-selection.md#choose-the-renderer) before introducing a chart dependency. |
 
 ## Palette suggestions for the interview
 

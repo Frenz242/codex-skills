@@ -13,7 +13,7 @@
 
 ## Outputs
 
-`02_views/result.md` in the run folder holds the view list with denominators, date scope and missing-value handling.
+`02_views/result.md` in the run folder holds the view list with denominators, date scope, missing-value handling, host constraints, renderers and reasons for exceptions.
 
 ## Check
 
