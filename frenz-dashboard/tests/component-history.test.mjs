@@ -16,7 +16,7 @@ const failed = {
 };
 
 test('counts reused components by placement and keeps a successful trial after a requested change', () => {
-  const rows = [original, replacement, { ...replacement, placement: 'detail/status' }];
+  const rows = [original, replacement, { ...replacement, placement: 'detail/status', attempt: 1 }];
   const counts = componentCounts(rows);
   assert.deepEqual(counts.get(original.component),
     { inUse: 0, tried: 1, changeRequested: 1, worked: 1, failed: 0, unverified: 0 });
@@ -51,4 +51,12 @@ test('rejects ambiguous counts and incomplete failure records', () => {
     assert.throws(() => componentCounts([{ ...failed, [field]: ' ' }]), /Row 1/);
   }
   assert.throws(() => componentCounts([{ ...replacement, outcome: 'assumed' }]), /outcome/);
+});
+
+test('a missing trial must not silently erase an earlier failure from the report', () => {
+  const third = { ...replacement, attempt: 3 };
+  assert.throws(() => renderHistory([original, third]), /missing attempt 2/);
+  assert.throws(() => renderHistory([replacement]), /missing attempt 1/);
+  const second = { ...failed, placement: original.placement, attempt: 2 };
+  assert.doesNotThrow(() => renderHistory([third, original, second]));
 });

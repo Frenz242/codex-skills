@@ -34,6 +34,11 @@ export function componentCounts(history) {
     total[outcome]++;
     counts.set(component, total);
   }
+  for (const { placement, attempt } of history) {
+    if (attempt > 1 && !seen.has(`${placement}#${attempt - 1}`)) {
+      throw new Error(`${placement}: missing attempt ${attempt - 1}`);
+    }
+  }
   return counts;
 }
 
