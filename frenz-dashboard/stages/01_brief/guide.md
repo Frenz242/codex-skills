@@ -6,6 +6,8 @@ Read [defaults.md](../../references/defaults.md) for the agreed preferences. Use
 
 For a new interactive dashboard, plan for React and the [Fluent v9 suite](https://github.com/microsoft/fluentui). For an existing project inspect its host, framework, lockfile, peer requirements, theme provider and shared components. Reuse compatible v9 work. Treat `@fluentui/react` (v8) and Web Components as different APIs. Keep a required stack or output format, document the constraint and carry over the applicable UX. Avoid silently migrating a project or adding another runtime.
 
+Identify the dashboard's [persistent ICM location](../../references/component-history.md#location-and-ownership). Capture any explicit request to change an existing component against the original attempt before replacing it. Carry the location and preferences into the brief.
+
 Ask a small batch of high-value questions, normally no more than three at once. Present a concrete recommendation beside each question, with a brief reason and one or two meaningful alternatives. Cover only missing essentials:
 
 - Purpose and audience: what decision should the dashboard support, and who will use it?

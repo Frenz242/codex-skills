@@ -8,4 +8,4 @@ Check missingness, category cardinality, date coverage, duplicates and the meani
 
 Recommend the initial period from the data cadence and decision. Use one visible date control for all applicable KPIs, charts and records; show effective dates and timezone when relevant. Explicitly label exceptions such as lifetime benchmarks. Do not add a date control when time has no analytical meaning.
 
-Then [choose the renderer](../../references/chart-selection.md#choose-the-renderer). Carry the brief's host constraints, the chosen components and any capability gaps into the interaction design.
+Consult [prior chart outcomes](../../references/component-history.md#read-before-choosing), then [choose the renderer](../../references/chart-selection.md#choose-the-renderer). Carry the brief's host constraints, the chosen components and any capability gaps into the interaction design.

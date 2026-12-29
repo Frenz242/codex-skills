@@ -8,7 +8,7 @@ For a build, implement the agreed views in the host identified in the brief. App
 
 Keep data processing, previews and working files in local non-synced project storage. Use synthetic fixtures for committed examples and tests. Do not embed customer data, credentials, operational exports or source-dashboard records in the reusable skill or generated repository. Creating this design does not authorize public hosting, external sharing, source-data edits or sending messages.
 
-Before handoff, validate the implemented behaviors that matter:
+[Record component attempts](../../references/component-history.md#record-actual-attempts) as you build, test or replace them. Preserve unsuccessful trials. Before handoff, validate the implemented behaviors that matter:
 
 - Reconcile KPI/chart/table totals under the same filters and period; verify aggregation and date boundaries. Verify missing-data behavior, empty and single-value cases, long labels, and dense categories relevant to the dataset.
 - Inspect light and dark renderings at desktop and narrow mobile widths. Check readable text and marks, keyboard focus, reduced-motion preferences, touch scrolling and persistent details. Aim for at least 4.5:1 normal text contrast and 3:1 meaningful non-text controls/marks; color alone must not convey meaning.
@@ -19,4 +19,4 @@ Before handoff, validate the implemented behaviors that matter:
 - Test copied URLs in a fresh tab, malformed query values, direct-entry closing, missing IDs and history restoration. Exercise the URL contract against the site's routing mode on a host with the same direct-load behavior as production.
 - Run applicable documented validation commands. Visually inspect actual rendered output when building a dashboard, not just source code. Report unavailable checks and limitations accurately; viewport emulation is not a physical-device test.
 
-Deliver the dashboard and summarize the palette, charts, material validation results and any departures from Fluent with their rationale and fallback.
+[Recount and check](../../references/component-history.md#recount-and-check) the dashboard's component history. Deliver the dashboard, link its records and summarize the palette, charts, material results, recommendations from failures and any departures from Fluent with their rationale and fallback.
