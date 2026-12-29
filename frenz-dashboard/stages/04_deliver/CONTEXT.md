@@ -4,6 +4,7 @@
 
 - Working input from the preceding stage in this run, `../03_interaction/result.md` — interaction plan and target project.
 - Reference for this step, `guide.md`.
+- For Fluent implementation and checks, `../../references/fluent-foundations.md`.
 
 ## Process
 
@@ -17,4 +18,4 @@
 
 ## Check
 
-Exercise the applicable scenarios on the actual build and compare displayed values with their source. Finish through the [skill entry](../../SKILL.md#post-run-observation).
+For builds, exercise the applicable scenarios on the actual dashboard and compare displayed values with their source. For plans, walk the proposed decisions and identify checks that require implementation. Finish through the [skill entry](../../SKILL.md#post-run-observation).

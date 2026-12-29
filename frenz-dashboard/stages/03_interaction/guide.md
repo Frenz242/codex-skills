@@ -2,7 +2,9 @@
 
 ## Apply the UX
 
-Read [ux-patterns.md](../../references/ux-patterns.md) for the reusable design decisions and their source. Apply relevant patterns rather than copying the source dashboard's domain or full implementation:
+Map the main tasks to [Fluent v9 components](../../references/fluent-components.md). Use the relevant sections for navigation, filters, help and feedback. Record which state belongs to the route, which is a saved preference and which is temporary. For anchored controls identify the trigger, target, dismissal and focus destination.
+
+Consult the relevant sections of [ux-patterns.md](../../references/ux-patterns.md) for the reusable design decisions and their source. Apply the patterns to the current data and audience.
 
 - Summary-to-detail hierarchy, comfortable cards and readable typography; navigation only where the sections warrant it.
 - Make each dashboard navigation menu collapsible on desktop and mobile, with a toggle that stays reachable in either state. For a shared left menu, start desktop with grouped links and collapse in place to a single-column Fluent icon rail. Start small screens with the menu closed. Use the [navigation patterns](../../references/ux-patterns.md#collapsible-navigation-and-reusable-components) for direct links, focus and independent preferences.
@@ -15,6 +17,6 @@ Read [ux-patterns.md](../../references/ux-patterns.md) for the reusable design d
 - Shareable links restore the section, filters, sort, page, page size and open entry on direct load, reload and Back/Forward without reverting saved records or replaying mutations. Use fragment routing when the host cannot serve a clean route directly.
 - Dismissible notices for missing entry IDs; closing details removes the entry parameter while preserving a directly opened view.
 
-Read [url-state-contract.md](../../references/url-state-contract.md) before implementing navigation or tables. Document the site's concrete URL contract and test the state and routing scenarios described there. Reuse its state helper or equivalent project-native logic, along with shared Menu, table, pagination, detail and callout components where practical.
+Read [url-state-contract.md](../../references/url-state-contract.md) before implementing navigation or tables. Document the site's concrete URL contract and test the state and routing scenarios described there. Reuse its state helper or equivalent project-native logic, along with shared navigation, table, pagination, detail and callout components where practical.
 
 Suggest comparisons, exports or additional exploration controls only when they help the task. Editable records require a real user need and authorization; they are not a default dashboard feature.

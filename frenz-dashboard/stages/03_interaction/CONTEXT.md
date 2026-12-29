@@ -4,6 +4,7 @@
 
 - Working input from the preceding stage in this run, `../02_views/result.md` — view list and host constraints.
 - Reference for this step, `guide.md`.
+- For Fluent views and interaction exceptions, `../../references/fluent-components.md`.
 
 ## Process
 
@@ -13,8 +14,8 @@
 
 ## Outputs
 
-`03_interaction/result.md` in the run folder holds the navigation, layout, help, filters and link behavior.
+`03_interaction/result.md` in the run folder holds the host constraints, chosen renderers and controls, navigation, layout, theme, help, filters and link behavior. Carry forward the reasons and fallback for each exception.
 
 ## Check
 
-Follow one summary selection through detail and back. Confirm the same state is reachable on narrow screens. Continue to [04_deliver](../04_deliver/CONTEXT.md) on pass.
+Follow one summary selection through detail and back. Confirm the same state is reachable on narrow screens and each extra dependency serves an identified need. Continue to [04_deliver](../04_deliver/CONTEXT.md) on pass.
