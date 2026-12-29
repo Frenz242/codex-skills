@@ -2,6 +2,8 @@
 
 ## 8. Commit, push, and open draft pull requests
 
+After linking a PR or changing draft, review or label state, [recheck native fields](../../references/issue-board.md) on the affected issues. GitHub automation can move cards independently of labels.
+
 1. Create logical, reviewable commits that follow repository instructions. Include only files belonging to the issue group.
 2. Push the branch without force and set its upstream.
 3. Open one draft pull request per completed group against the detected default branch using `gh pr create --draft --base <default-branch>`. Do not assume the inferred pull request base is correct. Include:

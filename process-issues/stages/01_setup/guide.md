@@ -16,6 +16,8 @@ For opted-in repositories, follow [review Site publication](../../references/rev
 
 ## 2. Ensure the standard labels
 
+Check [native Status and Type support](../../references/issue-board.md) alongside the label inventory. Use the helper's discovery during the initial sweep. A missing field does not block label processing.
+
 List existing labels before creating anything. Create only missing labels; do not overwrite repository-customized colors or descriptions.
 
 | Label | Default color | Purpose |

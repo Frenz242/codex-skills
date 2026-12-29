@@ -2,6 +2,8 @@
 
 ## 3. Import and synchronize the TODO inbox
 
+After creating or relabelling an issue, [mirror its native fields](../../references/issue-board.md). Always continue to the triage sweep, even with no inbox.
+
 1. Look only for `TODO-INBOX.md` at the repository root. Its absence is valid; record zero imports and synchronizations, then continue.
 2. Before importing new entries, reconcile every checkbox entry ending in `(GitHub issue #123)` or the legacy `(imported as GitHub issue #123)` marker. Query the exact issue. Before replacing or compacting the TODO item, compare all descriptive continuation lines, acceptance criteria, dependencies, and other useful context owned by that item with the issue body and comments. Add only unique, relevant context to the canonical GitHub issue using the repository's normal issue format. Compact the TODO entry only after that transfer succeeds; if the issue update fails or ownership of the continuation text is ambiguous, leave the complete TODO item unchanged and report the synchronization failure. Then replace the complete item with one concise line using the issue's current canonical title:
 

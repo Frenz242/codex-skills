@@ -60,6 +60,8 @@ Respect issues GitHub already closed. If an issue remains open, close it only wh
 
 ### Mutation discipline
 
+After resolving labels and dependencies, follow [native issue fields](../../../process-issues/references/issue-board.md) in targeted mode for all affected open issues, including unchanged labels. Use the bundled sibling helper. Never start a repository-wide sweep from this skill. Read back closed dispositions without assigning an open status.
+
 - Make the smallest necessary body, label, dependency, status, or comment change.
 - Avoid no-op edits and avoid rewriting an entire body when a narrow edit is possible.
 - Preserve repository-customized label colors/descriptions; do not update existing label definitions.

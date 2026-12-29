@@ -40,6 +40,6 @@ For each group:
 3. Recheck every hard prerequisite immediately before branch creation and verify that required changes are reachable from the remote default branch. If a prerequisite is still unresolved, apply `agent:blocked`, identify the blocker, and stop that issue without crossing into the prerequisite's scope.
 4. Create one branch for the group, using a separate worktree when needed to isolate unrelated local changes.
 5. Only after branch creation succeeds and active work begins, remove every obsolete primary workflow state, add `agent:in-progress`, and remove `agent:ready` on each selected issue.
-6. Comment on each selected issue with the exact branch name and the grouped issue numbers. Do not claim implementation is complete.
+6. [Mirror the claim](../../references/issue-board.md) and comment on each selected issue with the exact branch name and the grouped issue numbers. Do not claim implementation is complete.
 
 If branch creation fails or active work has not begun, do not apply `agent:in-progress`.

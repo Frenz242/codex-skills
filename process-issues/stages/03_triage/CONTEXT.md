@@ -13,8 +13,8 @@
 
 ## Outputs
 
-`03_triage/result.md` in the run folder holds the eligible scope, exclusions, pending feedback and blockers.
+`03_triage/result.md` in the run folder holds the eligible scope, exclusions, pending feedback, blockers and native field inventory, verified changes and gaps.
 
 ## Check
 
-Verify dependencies, existing work and eligibility against live state before allocating any slot. Continue to [04_claim](../04_claim/CONTEXT.md) on pass.
+Account for every open issue in the permitted metadata scope, including skipped fields. Verify dependencies, existing work and eligibility against live state before allocating any slot. Continue to [04_claim](../04_claim/CONTEXT.md) on pass.

@@ -2,6 +2,8 @@
 
 ## 4. Retrieve, normalize, and triage issues
 
+Before selecting work, including when the inbox or ready queue is empty, [reconcile native issue fields](../../references/issue-board.md) across all open issues. Repeat for each corrected issue after triage. The sweep consumes no implementation slots.
+
 Retrieve all open issues carrying a primary `agent:*` workflow-state label, with enough pagination to avoid silently ignoring results. Inspect each `agent:ready` candidate and any issue whose current state may be stale. Review the body, labels, comments, dependencies, linked work, acceptance criteria, branches, pull requests, checks, reviews, and recent repository history.
 
 Audit `agent:in-progress` issues without blindly migrating them. If the issue history clearly shows that active agent work has stopped and all agent implementation and verification are complete, remove `agent:in-progress` and apply:

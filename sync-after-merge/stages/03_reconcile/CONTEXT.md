@@ -17,4 +17,4 @@
 
 ## Check
 
-Read back each changed issue and confirm that every released dependency reached the default branch. Continue to [04_report](../04_report/CONTEXT.md) on pass.
+Read back each changed issue, record native Status and Type results or gaps for affected issues and confirm that every released dependency reached the default branch. Continue to [04_report](../04_report/CONTEXT.md) on pass.
