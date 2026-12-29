@@ -10,6 +10,16 @@ Include a visible storage warning in both the human-facing README/guide and repo
 
 Document the chosen issue workflow and any explicitly scoped opt-out. Do not copy private user configuration into a public repository. Add appropriate ignore rules and sanitized configuration examples without committing secrets, customer data, or generated operational files.
 
+## Keep ICM current
+
+For every project using ICM, including local projects, add a maintenance agreement by default. Link it from the root `AGENTS.md` to the relevant `CONTEXT.md` or existing contributor guide. Extend existing rules in place. Respect explicit opt-outs and the chosen layout. Do not create a system map, tooling or extra stages just for this agreement.
+
+Give future agents these instructions, adapted to the project's actual paths and checks.
+
+- Before editing, follow the affected route and identify which instructions, inputs, outputs, dependencies or checks the change could invalidate.
+- In the same change, correct affected routes, stage contracts and handoffs. For a system map, refresh affected cards, source citations and impact routes. Regenerate affected indexes with the project's generator. Leave accurate material alone.
+- Before handoff or PR readiness, run the applicable documented checks and walk the changed route from the entry file to the source and its test or manual check. Fix stale instructions or broken links. Record what changed and the checks performed in the existing handoff or PR. If there is no ICM impact, briefly explain why. Report missing evidence and keep required checks open until resolved.
+
 ## Establish ongoing completion and configuration records
 
 For a GitHub-backed project, keep the following working agreements in the project instructions and link them from the root `AGENTS.md`, adapted to the selected workflow and existing conventions. These rules must persist beyond this setup invocation; do not leave them only in chat or this skill. Merge them without rewriting unrelated policy.
