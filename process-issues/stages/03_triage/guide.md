@@ -6,7 +6,7 @@ Retrieve all open issues carrying a primary `agent:*` workflow-state label, with
 
 Audit `agent:in-progress` issues without blindly migrating them. If the issue history clearly shows that active agent work has stopped and all agent implementation and verification are complete, remove `agent:in-progress` and apply:
 
-- `agent:waiting-on-merge` when only a completed PR, shared branch, prerequisite implementation, or related completed change must reach the default branch; identify that PR or dependency in a comment when it is not already clear;
+- `agent:waiting-on-merge` when only a completed PR, shared branch, prerequisite implementation, or related completed change must reach the integration branch; identify that PR or dependency in a comment when it is not already clear;
 - `agent:needs-review` when explicit human review, approval, testing, or another human action is required;
 - `agent:blocked` when work cannot continue for another unresolved prerequisite; or
 - `agent:ready` when unfinished work remains actionable and no agent is currently working; or
@@ -26,7 +26,9 @@ Before selecting an issue, determine whether it is:
 
 Search before starting work. Inspect branch names, commit messages, and open pull request titles, bodies, closing references, head branches, and linked issues. Use `gh pr list`, `gh pr view`, `gh search prs`, Git history, and `gh api graphql` when necessary. If existing work already addresses an issue, do not create a competing branch or pull request; record and link the existing work in the report.
 
-When an existing open pull request already addresses an `agent:ready` issue:
+Inventory all in-scope PRs, including drafts. [Check each target](../../references/integration-branch.md#check-the-live-target) before selection. Keep a mismatched PR read-only. Never resume, update or ready it, including on a budget retry. Continue eligible work on the integration branch. If the same issue has only an off-target PR, flag the conflict for a decision and avoid competing work.
+
+When an existing open pull request on the authorized base already addresses an `agent:ready` issue:
 
 - Do not create competing work.
 - Verify that the issue is actually referenced by the pull request.
@@ -34,7 +36,7 @@ When an existing open pull request already addresses an `agent:ready` issue:
 - Determine whether agent work is active, complete, blocked, or awaiting a human action; do not use the pull request's open state alone.
 - Replace `agent:ready` and every obsolete primary state with exactly one of:
   - `agent:in-progress` while an agent is still actively working;
-  - `agent:waiting-on-merge` when agent work is complete and only completed work reaching the default branch remains;
+  - `agent:waiting-on-merge` when agent work is complete and only completed work reaching the integration branch remains;
   - `agent:needs-review` when completed agent work requires explicit human review or action; or
   - `agent:blocked` when another unresolved prerequisite prevents progress.
 - For an agent-authored pull request whose implementation and verification are complete and reviewable, run `gh pr ready <number>` if it is still a draft, then verify GitHub reports `isDraft: false`. Do not change another author's draft state without explicit authorization.
@@ -48,7 +50,7 @@ Apply these dispositions:
 - Apply `agent:blocked` when missing information, an unresolved design decision, an external dependency, a failed prerequisite, or another issue still requiring implementation prevents work; remove other primary states and do not start a branch.
 - Apply supplemental `needs:decision` when human clarification, authorization, disclosure handling, or a material product/technical choice is required. Use primary `agent:blocked` when that decision prevents work, or `agent:needs-review` when agent work is already complete and the requested decision/action is the remaining step. Do not guess.
 - Apply `agent:ready` only when the issue is actionable, unblocked, sufficiently specified, and not already being worked.
-- Resolve every recorded hard dependency before selecting an issue. Inspect GitHub native dependencies, sub-issues, `Blocked by`/`Blocks` sections, checklists, linked pull requests, comments, and project fields. Verify that each required implementation has reached the detected default branch; a closed issue, closed pull request, or completed branch alone is insufficient. If any hard prerequisite remains, replace stale `agent:ready` with `agent:blocked`, record the exact blocker, and do not start implementation.
+- Resolve every recorded hard dependency before selecting an issue. Inspect GitHub native dependencies, sub-issues, `Blocked by`/`Blocks` sections, checklists, linked pull requests, comments, and project fields. Verify that each required implementation has reached the integration branch and any additional destination required by that dependency; a closed issue, closed pull request, or completed branch alone is insufficient. If any hard prerequisite remains, replace stale `agent:ready` with `agent:blocked`, record the exact blocker, and do not start implementation.
 - For a duplicate, comment with the canonical issue when useful, do not implement it twice, and do not close it unless the user explicitly authorizes that action.
 - Apply `security-review` or `breaking-change` when warranted. A generic `$process-issues` invocation may triage these issues but must not create a branch or modify code for them. Implement one only when the user explicitly identifies the issue and authorizes that category of work. Do not reveal sensitive details in public comments, commits, or pull requests. When safe handling or authorization is unclear, apply primary `agent:blocked` plus supplemental `needs:decision` unless agent work is already complete and a specific human action makes `agent:needs-review` accurate.
 

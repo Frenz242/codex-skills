@@ -13,7 +13,7 @@ Build the inventory after repository/authentication preflight and issue-state re
 
 This remains an explicitly invoked, manual workflow. Reading a public or accessible pull request does not authorize mutation. Before editing a branch, replying, resolving a thread, changing draft state, or updating a branch, verify all of:
 
-1. the repository and invocation permit the action;
+1. the repository and invocation permit the action and the [live target check](integration-branch.md#check-the-live-target) passes for the integration branch, including before Update branch;
 2. repository evidence reasonably shows that the pull request is the existing agent-created implementation for the issue or work being processed, including one created by a previous authorized manual run, or the user explicitly authorized changes to that pull request;
 3. no active contributor, agent, claim, or parallel lane conflicts with the work;
 4. the actual head branch is identifiable and writable, and fork permissions and exact head-repository identity are known; and
@@ -105,13 +105,13 @@ Notify the user as soon as verified urgent impact or a credible urgent concern r
 
 Use the established `priority:high` label. Urgency is priority, not authorization. It never bypasses `no-agent`, `security-review`, `breaking-change`, `needs:decision`, disclosure, dependency, lane, ownership, testability, or repository-policy gates.
 
-An independent urgent follow-up is eligible for same-invocation implementation only when it is sufficiently verified, clear, bounded, reversible, testable, unblocked on the default branch, unclaimed, authorized by the invocation, and free of every risk/decision gate. Select the highest-impact, most time-critical eligible follow-up when more than one qualifies. For eligible work:
+An independent urgent follow-up is eligible for same-invocation implementation only when it is sufficiently verified, clear, bounded, reversible, testable, unblocked on the integration branch, unclaimed, authorized by the invocation, and free of every risk/decision gate. Select the highest-impact, most time-critical eligible follow-up when more than one qualifies. For eligible work:
 
 1. create or reuse and cross-link the issue;
 2. apply one primary `agent:ready` state plus type and priority labels;
 3. select it before ordinary issue work;
 4. recheck ownership and dependencies;
-5. start it on separate work from the current default branch;
+5. start it on separate work from the current remote integration branch;
 6. apply `agent:in-progress` only after work actually starts; and
 7. implement, verify, publish, and report using the normal workflow.
 
@@ -138,7 +138,7 @@ For each open pull request in the authorized inventory, including one without fi
 1. Capture the current head SHA, base SHA, exact head/base repository and refs, draft/state, GitHub merge/update state, permissions, policy, and active ownership.
 2. Determine from freshly read GitHub state whether the head is behind its actual base and GitHub offers a safe update. Do not infer availability from stale local ancestry, a branch age, green checks, or generic mergeability alone. A normal divergent feature branch remains eligible when GitHub supports Update branch.
 3. Skip mutation when already current, unauthorized, fork identity or write permission is uncertain, another participant owns the branch, policy forbids it, GitHub reports conflicts or blocked/unavailable update, or state is incomplete. Report the exact reason.
-4. Immediately before writing, re-read head SHA, base SHA, repository/ref identity, availability, permissions, and ownership. Stop the attempt if any material value changed.
+4. Immediately before writing, repeat the [live target check](integration-branch.md#check-the-live-target) and re-read head SHA, base SHA, repository/ref identity, availability, permissions, and ownership. Stop the attempt if any material value changed.
 5. Invoke GitHub's supported Update branch operation with the captured head SHA as its expected head. The guarded REST form is `PUT /repos/{base-owner}/{base-repo}/pulls/{number}/update-branch` with `expected_head_sha`; use `gh api` or an equivalent supported client, not a Git-ref patch. A `202` means the update was accepted, while `403` or `422` is a failed attempt requiring read-only reconciliation. Count the call as this pull request's single update attempt even when GitHub rejects it.
 6. Never fall back to rebase, force-push, manual merge/conflict resolution, PR merge, auto-merge, retargeting, or a stronger permission path.
 7. Re-read the pull request and exact head ref. Because an accepted update may finish asynchronously, use only a bounded readback wait; never issue a second update call. Record the previous head SHA, base SHA, new head SHA, response/result, and whether the base advanced again.

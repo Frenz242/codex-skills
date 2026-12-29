@@ -13,7 +13,7 @@
 
 ## Outputs
 
-`01_setup/result.md` in the run folder holds the verified base, run mode, hub decision and label inventory.
+`01_setup/result.md` in the run folder holds the verified repository, GitHub default, authorized integration branch and SHA, policy and permissions, run mode, hub decision and label inventory.
 
 ## Check
 

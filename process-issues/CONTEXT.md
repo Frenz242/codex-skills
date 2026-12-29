@@ -1,6 +1,6 @@
 # Process Issues — workflow
 
-Start with the [skill entry](SKILL.md) and keep its safeguards active. Follow one stage at a time in the selected mode. Scope the handoff by issue group. Review feedback can return to [verification](stages/05_verify/CONTEXT.md). For a blocker, perform the applicable issue transition and [report](stages/07_report/CONTEXT.md) without claiming a pass.
+Start with the [skill entry](SKILL.md) and keep its safeguards active. Follow one stage at a time in the selected mode. Carry the [authorized integration branch](references/integration-branch.md) and its verification evidence through every issue group and stage handoff. Review feedback can return to [verification](stages/05_verify/CONTEXT.md). For a blocker, perform the applicable issue transition and [report](stages/07_report/CONTEXT.md) without claiming a pass.
 
 | Stage | Job |
 | --- | --- |

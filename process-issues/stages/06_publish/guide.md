@@ -3,9 +3,9 @@
 ## 8. Commit, push, and open draft pull requests
 
 1. Create logical, reviewable commits that follow repository instructions. Include only files belonging to the issue group.
-2. Push the branch without force and set its upstream.
-3. Open one draft pull request per completed group against the detected default branch using `gh pr create --draft --base <default-branch>`. Do not assume the inferred pull request base is correct. Include:
-   - a clear summary;
+2. [Recheck the target](../../references/integration-branch.md#check-the-live-target), push the feature branch without force and set its upstream.
+3. Reconfirm the authorized integration branch. Open one draft per completed group with `gh pr create --draft --base <integration-branch>`. [Verify the returned base and head](../../references/integration-branch.md#check-the-live-target) immediately and before each readiness transition. Include:
+   - a clear summary with the integration target and any separately gated promotion or deployment;
    - addressed issue numbers;
    - a `## Verification` section that separately records automated checks, runtime or behavioral commands, output or artifact review, and the acceptance-evidence ledger;
      For each regression test required by [section 7](../05_verify/guide.md), step 2, identify the issue or criterion, test name and path, buggy and fixed revisions, and commands. Give the observed baseline failure that demonstrates the defect, the fixed pass, and how the ordinary suite discovered and passed the test. For an exception, include its limitations, substitute evidence and approval status. Record required runtime and artifact evidence separately.
@@ -17,14 +17,14 @@
    - a dedicated `## Human input required` section. List each decision, approval, manual test, or other human action separately; state whether it blocks implementation or merge, give the relevant options or acceptance signal, and include a recommended answer with concise rationale when one option is clearly best. Write `None` when no specific input is required beyond ordinary code review.
    - Include a dedicated `## Issues` section in every pull request body. Put one issue reference on each line, such as `Fixes #123`, `Fixes #456`, or `Refs #789`. Do not use both `Fixes` and `Refs` for the same issue. For an issue in another repository, use the fully qualified form, such as
    `Fixes owner/repository#123`.
-4. Use `Fixes #123` only when the pull request fully resolves that issue and satisfies its acceptance criteria. Use `Refs #123` for partial, exploratory, blocked, or informational work.
-   When a grouped pull request completely resolves some issues but only partially addresses others, use closing references only for the completed issues. Use `Refs` for every partially addressed issue and explain its incomplete acceptance criteria in the pull request body. Do not represent the entire group as completed.
-5. Comment on every selected issue with the draft pull request URL. Leave closure to GitHub's verified closing references. In yeet mode proceed to the merge gates after the review-ready transition and applicable evidence delivery.
+4. Apply the [completion and sync rules](../../references/integration-branch.md#completion-and-sync) for the actual base. Use `Fixes #123` only when closing references apply and the pull request fully resolves that issue and satisfies its acceptance criteria. Use `Refs #123` for partial, exploratory, blocked, or informational work.
+   When a grouped pull request completely resolves some issues but only partially addresses others, use eligible closing references only for the completed issues. Use `Refs` for every partially addressed issue and explain its incomplete acceptance criteria in the pull request body. Do not represent the entire group as completed.
+5. Comment on every selected issue with the draft pull request URL. Verify closure after integration. Leave automatic closure to GitHub where applicable. In yeet mode proceed to the merge gates after the review-ready transition and applicable evidence delivery.
 6. After publishing, set exactly one primary workflow state for each still-open issue based on the work that remains:
    - retain `agent:in-progress` only while the agent is still actively investigating, implementing, testing, or correcting the work;
    - replace `agent:in-progress` with `agent:needs-review` when the pull request is marked ready for review on GitHub and human or coding-agent review, approval, testing, or another human action remains; identify the ready pull request and exact action;
-   - replace `agent:needs-review` with `agent:waiting-on-merge` only after required review and human actions are complete and the sole remaining dependency is approved work reaching default branch; identify the pull request, branch, or dependency being awaited;
-   - replace `agent:in-progress` with `agent:waiting-on-merge` only when repository policy requires no review or all required review already occurred before publication and only completed work reaching default branch remains; or
+   - replace `agent:needs-review` with `agent:waiting-on-merge` only after required review and human actions are complete and the sole remaining dependency is approved work reaching the integration branch; identify the pull request, branch, or dependency being awaited;
+   - replace `agent:in-progress` with `agent:waiting-on-merge` only when repository policy requires no review or all required review already occurred before publication and only completed work reaching the integration branch remains; or
    - replace `agent:in-progress` with `agent:blocked` when work cannot continue because another unresolved prerequisite.
 
 If implementation or required verification is incomplete and the agent is continuing to work, retain `agent:in-progress` and do not misrepresent the group as complete. If work cannot continue, use `agent:blocked`, not `agent:waiting-on-merge`. Either keep incomplete work unpublished and report why, or open a clearly scoped draft using `Refs` only when doing so is useful and consistent with repository policy.
@@ -59,7 +59,7 @@ When implementation is complete, the change is coherent and reviewable, acceptan
 1. Run `gh pr ready <number>`.
 2. Verify with `gh pr view <number> --json isDraft` that `isDraft` is `false`.
 3. Move linked issues to `agent:needs-review` while human or coding-agent review, approval, testing, or another human action remains. Identify the ready pull request and each exact action.
-4. Move an issue from `agent:needs-review` to `agent:waiting-on-merge` only after required reviews and human actions are complete and the sole remaining dependency is approved work reaching the default branch.
+4. Move an issue from `agent:needs-review` to `agent:waiting-on-merge` only after required reviews and human actions are complete and the sole remaining dependency is approved work reaching the integration branch.
 
 This review-ready transition takes precedence over the generic post-publication state rules above. A pull request must be marked ready on GitHub before reporting it ready, asking for review, or moving linked issues to `agent:needs-review`. Keep it as a draft while agent implementation, correction, or required verification remains. If unresolved human input prevents the change from becoming reviewable, document it in `## Human input required`, apply the appropriate issue state and `needs:decision` when applicable, and do not mark the pull request ready prematurely.
 

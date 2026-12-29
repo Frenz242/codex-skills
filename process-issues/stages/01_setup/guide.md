@@ -5,8 +5,8 @@
 1. Locate and read every applicable `AGENTS.md`, starting at the working directory and repository root and including any more-specific file governing a path before editing that path. Read relevant repository documentation, contribution guidance, pull request templates, issue templates, build files, and documented verification commands.
 2. Run `git rev-parse --show-toplevel`. If it fails, stop and report that the current folder is not inside a Git repository.
 3. Run `gh --version`, `gh auth status`, and `gh api user --jq .login`. Distinguish a missing CLI, authentication failure, network/sandbox restriction, approval requirement, repository permission problem, and bad remote. Do not claim the user is logged out when both authentication checks succeed.
-4. Identify the GitHub repository and default branch with `gh repo view --json nameWithOwner,defaultBranchRef` and corroborate the repository against `git remote -v`. Stop on a material mismatch instead of operating on the wrong repository.
-5. Inspect `git status --short --branch`, local and remote branches, and configured worktrees. Preserve unrelated local work. If the current worktree is dirty, prefer a separate worktree based on the current remote default branch; do not switch branches in or modify the dirty worktree. If isolation is not safe or possible, stop and report the conflict.
+4. Identify the GitHub repository and default branch with `gh repo view --json nameWithOwner,defaultBranchRef` and corroborate the repository against `git remote -v`. Stop on a material mismatch. [Resolve the authorized integration branch](../../references/integration-branch.md) before selecting work.
+5. Inspect `git status --short --branch`, local and remote branches, and configured worktrees. Preserve unrelated local work. If the current worktree is dirty, prefer a separate worktree based on the verified remote integration branch; do not switch branches in or modify the dirty worktree. If isolation is not safe or possible, stop and report the conflict.
 
 When the user supplies a `plan-parallel-work` lane, treat its exact issue list and order as the implementation boundary. Verify the lane against live GitHub state rather than trusting stale prompt text. Other Codex threads may own the other lanes.
 
@@ -22,7 +22,7 @@ List existing labels before creating anything. Create only missing labels; do no
 |---|---:|---|
 | `agent:ready` | `0E8A16` | Actionable and available for an agent to begin work |
 | `agent:in-progress` | `1D76DB` | An agent is actively investigating, implementing, or testing |
-| `agent:waiting-on-merge` | `FBCA04` | Agent work is complete and waiting for completed work to reach the default branch |
+| `agent:waiting-on-merge` | `FBCA04` | Agent work is complete and waiting for completed work to reach the integration branch |
 | `agent:blocked` | `B60205` | Work cannot continue because of an unresolved prerequisite other than a normal merge wait |
 | `agent:needs-review` | `D93F0B` | Agent work is complete and explicit human review, approval, testing, or action is required |
 | `needs:decision` | `D93F0B` | Human judgment or authorization is required |
@@ -55,4 +55,4 @@ agent:blocked          -> closed | agent:ready | agent:waiting-on-merge | agent:
 agent:needs-review     -> closed | agent:ready | agent:waiting-on-merge | agent:blocked
 ```
 
-Do not equate an open issue or pull request with active work. Use `agent:needs-review` whenever a review-ready pull request still needs human or coding-agent review, approval, testing, or another human action. Use `agent:waiting-on-merge` only after all required reviews and human actions are complete and the sole remaining dependency is approved work reaching the default branch. Use `agent:blocked` for missing information, unresolved decisions, external dependencies, failed prerequisites, or another issue that still needs implementation.
+Do not equate an open issue or pull request with active work. Use `agent:needs-review` whenever a review-ready pull request still needs human or coding-agent review, approval, testing, or another human action. Use `agent:waiting-on-merge` only after all required reviews and human actions are complete and the sole remaining dependency is approved work reaching the integration branch. Use `agent:blocked` for missing information, unresolved decisions, external dependencies, failed prerequisites, or another issue that still needs implementation.
