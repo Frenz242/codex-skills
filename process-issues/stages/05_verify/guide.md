@@ -2,7 +2,7 @@
 
 ## 7. Implement and verify
 
-1. Inspect the affected code and repository conventions. Implement the smallest complete change that satisfies every selected issue's stated acceptance criteria.
+1. Inspect the affected code and repository conventions. Start the [ICM impact assessment](#icm-impact) before editing. Implement the smallest complete change that satisfies every selected issue's stated acceptance criteria.
 2. Add or update regression tests for changed behavior. Keep unrelated refactors and opportunistic cleanup out of the branch.
    - For every reproducible, non-security bug, including a confirmed in-scope bug fixed during review, put the smallest deterministic regression test alongside comparable tests in the repository being fixed. Follow its naming, runner and CI conventions. Give the test a behavior-based name and use fixed inputs and synthetic fixtures so a contributor can run it without issue history. Exercise the real behavior and assert its observable result. Do not mock the behavior under test.
    - In a disposable checkout or separate worktree at an identified buggy revision, apply only the test change and its fixtures. Never reset, stash, clean or switch a worktree in use to obtain the baseline. Run the same test there and on the fixed revision. Inspect the baseline failure for the specific wrong result or documented exception from the intended code path. A pass on both revisions or a setup, build, discovery or unrelated failure leaves the defect unproven. Require the fixed test to pass, then verify the ordinary suite discovers and passes that test.
@@ -28,6 +28,14 @@
 When private review evidence is enabled, select the representative behavior and capture surface before verification. Follow [review Site publication](../../references/review-site-publication.md#capture-the-real-behavior), verify the running committed build, and extend the acceptance ledger with capture provenance, decoding, behavior inspection and intended-user delivery. Missing required capture remains not verified.
 
 Use [runtime acceptance validation](../../references/runtime-acceptance-validation.md) when mapping criteria to evidence or evaluating generated artifacts. Its scenario fixtures define the expected outcome when automated tests pass but real behavior remains wrong or cannot run.
+
+### ICM impact
+
+Before editing, trace the task from the repository entry through its applicable contracts to the source and checks. Identify the instructions a future agent would rely on. Respect scoped opt-outs. If the repository has no applicable ICM, record `not applicable` with the reason and continue ordinary documentation and test checks. Do not introduce ICM solely to satisfy this step.
+
+In the same change, correct affected routes, inputs, outputs, dependencies, handoffs and validation instructions. Where a map exists, refresh affected cards, citations and impact paths. Rebuild affected generated indexes with the project's tools. Keep changes within scope and preserve approval boundaries.
+
+Verify the complete diff for each candidate, including corrections. Run applicable documented checks and walk affected routes from the entry to the actual source and test or manual check. Confirm the guidance still describes the behavior even if every link resolves. Record the paths reviewed, updates, checks, results and gaps under **ICM impact** in the verification ledger. For no impact, explain concretely why the inspected guidance remains accurate and leave it untouched. Missing access or missing required proof is `not verified`. Keep the PR draft and follow the blocker rules until resolved.
 
 ### Process issue and pull request feedback
 
