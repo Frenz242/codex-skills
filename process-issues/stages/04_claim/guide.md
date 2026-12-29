@@ -28,7 +28,7 @@ Reserve slots before dispatch. Two issues sharing a PR use two slots. Assign eac
 
 For each group:
 
-1. Fetch the remote without overwriting local work and start from the current remote default branch. Follow repository branch-naming instructions. Otherwise, choose the prefix from the primary issue type:
+1. Fetch without overwriting local work. Recheck the recorded policy and start from the current tip of the authorized remote integration branch. Follow repository branch-naming instructions. Otherwise, choose the prefix from the primary issue type:
 
    - `fix/` for defects
    - `feat/` for enhancements
@@ -37,7 +37,7 @@ For each group:
 
    Include the issue number or grouped issue numbers and a concise slug, such as `fix/issues-123-456-mfa-array-output`.
 2. Recheck immediately before branch creation that no branch or open pull request now addresses the selected issues.
-3. Recheck every hard prerequisite immediately before branch creation and verify that required changes are reachable from the remote default branch. If a prerequisite is still unresolved, apply `agent:blocked`, identify the blocker, and stop that issue without crossing into the prerequisite's scope.
+3. Recheck every hard prerequisite immediately before branch creation and verify that required changes are reachable from the remote integration branch and any separately required destination. If a prerequisite is still unresolved, apply `agent:blocked`, identify the blocker, and stop that issue without crossing into the prerequisite's scope.
 4. Create one branch for the group, using a separate worktree when needed to isolate unrelated local changes.
 5. Only after branch creation succeeds and active work begins, remove every obsolete primary workflow state, add `agent:in-progress`, and remove `agent:ready` on each selected issue.
 6. Comment on each selected issue with the exact branch name and the grouped issue numbers. Do not claim implementation is complete.

@@ -16,7 +16,8 @@ In an ordinary run, process up to six distinct issues per call, with at most thr
 ## Non-negotiable safeguards
 
 - Use `gh` and Git commands for GitHub operations instead of browser automation. For web evidence use Codex's built-in browser; prefer its built-in terminal for terminal projects. Other project capture may use computer use within existing session permissions, requesting additional access only when needed. Supported Sites operations may use their native tools.
-- Merge only on explicit user request. A yeet invocation supplies that request only for PRs that pass the yeet merge gates.
+- In ordinary and Yeet runs, resolve the [authorized integration branch](references/integration-branch.md) first. [Check the live target](references/integration-branch.md#check-the-live-target) before any PR mutation, merge, auto-merge or queue entry. Stop on ambiguity or drift.
+- Merge only on explicit user request. Yeet supplies that request only for qualifying integration PRs. It never grants separate production, retargeting or deployment permission.
 - Never force-push, delete branches, discard or overwrite unrelated changes, expose credentials, weaken security controls, or conceal failures.
 - Never stash, reset, clean, or otherwise move the user's local changes without explicit permission.
 - Exception to replacing `agent:ready` for an existing PR during triage: retain it on an unfinished, unclaimed draft with an actionable correction deferred solely by the previous run’s budget. In a new invocation recheck scope, ownership, dependencies, head and remaining findings. Claim a slot and switch to `agent:in-progress` only when work resumes on the authorized existing branch. Never open a competing PR.

@@ -42,7 +42,7 @@ Match inspection to the artifact and issue:
 - Image, PDF, or other user-visible layout: visually review the rendered result when suitable tooling is available.
 - State-changing behavior: inspect the resulting safe local or test state, not only the request or process exit.
 
-For output-sensitive changes, compare with a default-branch baseline when it helps distinguish the intended change from accidental drift. Record the changed region and at least one relevant unaffected region when the issue calls for preserving adjacent output.
+For output-sensitive changes, compare with the verified integration branch baseline when it helps distinguish the intended change from accidental drift. Record the changed region and at least one relevant unaffected region when the issue calls for preserving adjacent output.
 
 ## Local artifact delivery and user access
 
