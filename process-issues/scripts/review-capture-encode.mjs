@@ -4,7 +4,7 @@ import {markEvidenceDirectory,OWNER_FILE} from './review-cleanup-local.mjs';
 import {readFile,writeFile,mkdir,lstat,realpath} from 'node:fs/promises';
 import path from 'node:path';
 import {isCliEntry} from './review-cli-entry.mjs';
-import {checkEdgeFallback} from './review-capture.mjs';
+import {checkEdgeFallback,validStepName} from './review-capture.mjs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 
@@ -23,7 +23,7 @@ export async function encodeCapture(manifestFile,outputDirectory,sourceSha,{scre
     check(capture.edge.generator==='Playwright headless Microsoft Edge' && /^\d+(\.\d+)+$/.test(capture.edge.version),
       'Invalid Edge provenance');
     check(Array.isArray(capture.steps) && capture.steps.length>0 && capture.steps.every(step=>
-      step.status==='captured' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(step.name) &&
+      step.status==='captured' && validStepName(step.name) &&
       [step.viewport?.width,step.viewport?.height].every(n=>Number.isInteger(n) && n>0)),
       'Missing Edge scenario or viewport');
   } else check(capture.source==='codex-browser' && !capture.edge,'Unknown capture source');

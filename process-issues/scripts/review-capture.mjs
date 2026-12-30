@@ -15,6 +15,10 @@ export function checkEdgeFallback(edge) {
     throw new Error('Edge requires Hub opt-in, unavailable built-in capture with reason and explicit permission');
 }
 
+export function validStepName(name) {
+  return typeof name==='string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(name);
+}
+
 export async function createCapture({directory, sourceSha, fps=6, maxFrames=120,
   checkpointLimit=3, framesPerStep=12, prKey, edge}) {
   if (edge!==undefined) checkEdgeFallback(edge);
@@ -46,7 +50,7 @@ export async function createCapture({directory, sourceSha, fps=6, maxFrames=120,
   return {
     async step({tab,name,action,checkpoint=false}) {
       if (closed || active) throw new Error('Capture is closed or a step is already running');
-      if (!tab?.screenshot || typeof action!=='function' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(name))
+      if (!tab?.screenshot || typeof action!=='function' || !validStepName(name))
         throw new Error('Pass the selected tab, a short step name and an existing verification action');
       if (manifest.steps.some(s=>s.name===name)) throw new Error('Step names must be unique');
       if (checkpoint && manifest.checkpoints.length>=checkpointLimit)

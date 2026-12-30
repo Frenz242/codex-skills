@@ -20,6 +20,13 @@ test('Edge is unavailable without both approvals and an unavailable built-in cap
     {builtIn:'available'},{builtIn:'denied'},{builtIn:undefined},{reason:' '}])
     await assert.rejects(createCapture({directory:folder(),sourceSha:sha,edge:{...edge,...change}}),/explicit permission/);
 });
+test('missing scenario names are rejected before the action runs',async()=>{
+  const c=await createCapture({directory:folder(),sourceSha:sha,framesPerStep:2});
+  let invoked=false;
+  for (const name of [undefined,null,123])
+    await assert.rejects(c.step({tab,name,action:async()=>{invoked=true;}}),/step name/);
+  assert.equal(invoked,false);
+});
 test('authorized Playwright page adapter preserves provenance and exports only selected checkpoints on request',async()=>{
   // Exercise the adapter with synthetic image bytes. This is not a browser run.
   const viewport={width:640,height:360};
@@ -49,6 +56,11 @@ test('authorized Playwright page adapter preserves provenance and exports only s
   await writeFile(manifest,JSON.stringify(record));
   await assert.rejects(encodeCapture(manifest,folder(),sha,{screenshotsOnly:true}),/viewport/);
   record.steps[0].viewport=viewport;
+  const missing=structuredClone(record);
+  delete missing.steps[0].name;
+  for (const frame of missing.frames) delete frame.step;
+  await writeFile(manifest,JSON.stringify(missing));
+  await assert.rejects(encodeCapture(manifest,folder(),sha,{screenshotsOnly:true}),/scenario/);
   delete record.edge.permission;
   await writeFile(manifest,JSON.stringify(record));
   await assert.rejects(encodeCapture(manifest,folder(),sha,{screenshotsOnly:true}),/explicit permission/);
