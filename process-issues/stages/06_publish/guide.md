@@ -43,7 +43,7 @@ Do not leave an issue marked `agent:in-progress` after active agent work stops. 
 
 ### Publish review-ready pull requests
 
-Check GitHub code review and actionable feedback whenever handing off a ready PR, including one already ready when the run began.
+Recheck the [live target and mergeability](../../references/integration-branch.md#check-the-live-target) before readiness, at handoff and before any merge request. Route drift or conflicts through [branch repair](../../references/review-feedback-triage.md#7-refresh-and-repair-pr-branches) and repeat verification on the resulting pair. Continue checking feedback on existing ready PRs.
 
 1. Before marking the PR ready, snapshot the head SHA, PR conversation comments, submitted review bodies, inline review threads with all replies, and linked-issue comments. Paginate each source. Use stable IDs, edit timestamps or content fingerprints, and thread resolution state to detect changes. Triage existing actionable feedback too.
 2. Once ready, check the configured code review for the current head immediately. In an ordinary run, proceed without waiting or polling if GitHub shows the review queued or running. If review is unconfigured, status is unavailable, or no request is visible, report what GitHub shows. Green CI and a result on an older commit cannot establish completion.

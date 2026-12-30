@@ -129,24 +129,41 @@ If a confirmed important or blocking finding remains when the correction budget 
 
 Follow the [ready PR feedback and review check](../stages/06_publish/guide.md#publish-review-ready-pull-requests). Check immediately, and refresh comments and status at handoff. In ordinary runs, report a queued or running review with the PR link at handoff and continue without waiting or polling. Both modes use the shared correction limit above. Yeet continues monitoring healthy pending reviews and merge queues for admitted issues. Avoid duplicate review requests for the same head.
 
-## 7. GitHub Update branch safety
+## 7. Refresh and repair PR branches
 
-This operation brings the pull request's current configured base into its head through GitHub's supported Update branch behavior. A GitHub-created merge commit is allowed. It is not a pull-request merge and does not authorize rebase, force-push, manual conflict resolution, retargeting, auto-merge, or protection bypass.
+Apply this in ordinary and Yeet runs to every in-scope open PR, even without feedback. Check during inventory, on resume, after integration advances, before readiness and at the final merge gate. Keep other eligible work moving while a PR needs repair. Updating the head grants no permission to merge the PR.
 
-For each open pull request in the authorized inventory, including one without findings:
+### Pin the inputs
 
-1. Capture the current head SHA, base SHA, exact head/base repository and refs, draft/state, GitHub merge/update state, permissions, policy, and active ownership.
-2. Determine from freshly read GitHub state whether the head is behind its actual base and GitHub offers a safe update. Do not infer availability from stale local ancestry, a branch age, green checks, or generic mergeability alone. A normal divergent feature branch remains eligible when GitHub supports Update branch.
-3. Skip mutation when already current, unauthorized, fork identity or write permission is uncertain, another participant owns the branch, policy forbids it, GitHub reports conflicts or blocked/unavailable update, or state is incomplete. Report the exact reason.
-4. Immediately before writing, repeat the [live target check](integration-branch.md#check-the-live-target) and re-read head SHA, base SHA, repository/ref identity, availability, permissions, and ownership. Stop the attempt if any material value changed.
-5. Invoke GitHub's supported Update branch operation with the captured head SHA as its expected head. The guarded REST form is `PUT /repos/{base-owner}/{base-repo}/pulls/{number}/update-branch` with `expected_head_sha`; use `gh api` or an equivalent supported client, not a Git-ref patch. A `202` means the update was accepted, while `403` or `422` is a failed attempt requiring read-only reconciliation. Count the call as this pull request's single update attempt even when GitHub rejects it.
-6. Never fall back to rebase, force-push, manual merge/conflict resolution, PR merge, auto-merge, retargeting, or a stronger permission path.
-7. Re-read the pull request and exact head ref. Because an accepted update may finish asynchronously, use only a bounded readback wait; never issue a second update call. Record the previous head SHA, base SHA, new head SHA, response/result, and whether the base advanced again.
-8. Treat a changed head as new review state. Refresh checks, reviews, unresolved threads, conversation feedback, linked issues, and all SHA-sensitive verification before claiming readiness.
+Apply [section 1](#1-inventory-boundary-and-authority) and the [live target check](integration-branch.md#check-the-live-target) before each write. Include shared heads, fork identity, write policy, active claims and downstream effects. Never modify the integration branch, a protected destination or an unauthorized head. Reconcile any pending update, auto-merge or queue entry first. Ensure a changed head cannot merge unattended on stale evidence.
 
-One attempted or successful Update branch action per pull request per invocation is the hard limit. An uncertain response requires reconciliation, not an automatic retry.
+Fetch the exact head and authorized base from their verified remotes. Match both full commit IDs H and B to GitHub and the remote refs. From a trusted local repository run `python -B <skill>/scripts/pr_history.py H B` with those IDs. [The probe](../scripts/pr_history.py) uses Git ancestry and three-way merge analysis. It can write temporary Git objects. A nonzero exit means inspection failed. Correct missing history, unsupported Git or environment errors and retry safely. Never infer a conflict from an error, old checkout, GitHub flag or missing Update branch button.
 
-Authoritative behavior references: [GitHub CLI `gh pr update-branch`](https://cli.github.com/manual/gh_pr_update-branch) documents merge-commit default behavior, and GitHub's [Update a pull request branch REST endpoint](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch) documents `expected_head_sha` plus `202`, `403`, and `422` outcomes. Recheck current documentation when behavior or API versions may have changed.
+### Update the existing head
+
+Reserve normal capacity and exclusive ownership before substantive work. For **every** head update, including fast-forwards and GitHub updates, apply the [correction lifecycle](../stages/05_verify/guide.md#process-issue-and-pull-request-feedback). When work starts, claim active work, mirror fields and return an authorized ready PR to draft. Confirm draft before writing the head. Use a clean isolated worktree at H for local integration. Never touch a user's index or worktree. Recheck H and B immediately before writing. If either moved, preserve work and inspect the new pair. Apply steps 4–5 below to all paths before restoring readiness.
+
+- `current` — B is already contained in H. Skip the write. If H is also contained in B, verify whether the intended outcome already landed or was reverted. Never merge an empty PR as proof of completion.
+- `fast-forward` — H is an ancestor of B. Run `git merge --ff-only B` on the isolated head. Verify the result equals B and use the guarded publication steps below. There are no unique head commits. Reconcile the actual issue outcome and PR state without assuming closure.
+- `diverged` — both sides have work and Git can combine them. When safely available use GitHub Update branch with `PUT /repos/{owner}/{repo}/pulls/{number}/update-branch` and `expected_head_sha` set to H. Allow at most one endpoint call per PR per invocation. Reconcile a 202 with bounded readback. For rejection or uncertainty, reconcile read-only before any further action. Never retry a pending or ambiguous write or work around a denial. When the endpoint is unavailable or already used and local integration is independently permitted, use the local merge below.
+- `conflict` — take the local repair path immediately. A failed automatic merge starts repair. It does not justify a handoff.
+
+### Local merge and verification
+
+1. For local divergence or conflict, run `git merge --no-ff --no-commit B` from H. Confirm MERGE_HEAD equals B. Check `git ls-files -u` and merge messages, including rename, delete and binary cases.
+2. Compare common ancestor, head and base versions, history, issue criteria and tests. Preserve both intended behaviors. Resolve each path deliberately, regenerate derived files with project tools and stage only reviewed paths. Never select a whole side blindly, weaken tests, rebase, force-push, retarget or bypass protections. Fix validation failures within scope and try other safe resolutions.
+3. Require an empty unmerged index, inspect the staged diff against both parents and run `git diff --cached --check` plus a marker scan of changed files. Resolve every residual conflict. Verify the affected behavior of **both** branches and run [applicable validation](../stages/05_verify/guide.md). Commit only the reviewed merge, with parents H then B. For fast-forwards verify the existing commit and behavior without creating a commit.
+4. For local results, publish only a verified descendant of H containing B. Recheck live authorization and unchanged remote refs. Use a normal non-force push of the exact candidate to the existing verified head ref only. On a race or uncertain result reconcile read-only. Never overwrite new work. After **every** update, including GitHub updates, read back the actual PR, both refs and resulting SHA. Verify the expected result contains both H and B. Reconcile unexpected results before proceeding.
+5. A changed pair invalidates affected evidence. Repeat verification, ICM assessment, feedback, independent review, checks, approvals, configured review and Hub evidence for the current revision under the normal gates. Batch repair with other corrections under the [shared limit](#6-correction-passes-and-review-polling). Count each repair batch once, including a fresh local integration after further base movement. Never spin on the same inputs or reset the budget. Revisit affected PRs after a merge or material state change.
+
+### Prove a blocker before escalation
+
+Keep routine updates, resolved conflicts and inconclusive attempts in the ledger. Never tell the user a conflict cannot be fixed, ask them to resolve it or declare a conflict blocker without **both** proofs below.
+
+1. Reproduce the conflict on the same verified H and B in clean isolation. Record repository, refs, full SHAs, merge base(s), Git version, exact commands, exit codes and stable conflicting paths/stages or equivalent merge diagnostics. Repeat the probe or merge and compare. A conflict proves only that automation needs help.
+2. Prove the specific obstacle to safe repair. Record attempted resolutions and why each permissible alternative fails. Reproduce the decisive failing check on pinned candidate content with expected and actual results, demonstrate incompatible binding requirements on the same input, or verify an exact controlling restriction against current permission or policy evidence. Show why no authorized safe path remains. Recheck live inputs and invalidate stale proof before reporting.
+
+A timeout, unknown mergeability, a single failed strategy or an exhausted budget cannot establish impossibility. While evidence is incomplete, keep investigating within limits, leave the PR unmerged, record pending verification and resume on fresh evidence. Apply normal draft, issue, budget and handoff rules. Continue unrelated PRs. Escalate only the smallest proven obstacle with sanitized replay evidence and the specific action needed. Preserve separate mandatory safety and authorization notices.
 
 ## 8. Required review ledger and report data
 

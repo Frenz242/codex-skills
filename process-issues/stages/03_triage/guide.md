@@ -36,12 +36,12 @@ When an existing open pull request on the authorized base already addresses an `
 - Verify that the issue is actually referenced by the pull request.
 - Comment on the issue with the existing pull request when the relationship is not already visible.
 - Determine whether agent work is active, complete, blocked, or awaiting a human action; do not use the pull request's open state alone.
-- Replace `agent:ready` and every obsolete primary state with exactly one of:
+- Preserve the [entry exceptions](../../SKILL.md#non-negotiable-safeguards) for unclaimed repairs and budget-deferred drafts. Otherwise replace `agent:ready` and every obsolete primary state with exactly one of:
   - `agent:in-progress` while an agent is still actively working;
   - `agent:waiting-on-merge` when agent work is complete and only completed work reaching the integration branch remains;
   - `agent:needs-review` when completed agent work requires explicit human review or action; or
   - `agent:blocked` when another unresolved prerequisite prevents progress.
-- For an agent-authored pull request whose implementation and verification are complete and reviewable, run `gh pr ready <number>` if it is still a draft, then verify GitHub reports `isDraft: false`. Do not change another author's draft state without explicit authorization.
+- Before making an agent-authored draft ready, follow the [readiness checks](../06_publish/guide.md#publish-review-ready-pull-requests), including head refresh and independent review. Do not change another author's draft state without explicit authorization.
 - Do not edit another author's branch or pull request unless the user explicitly requests it.
 
 Apply these dispositions:
@@ -62,4 +62,6 @@ After issue-state reconciliation and before spending the ordinary implementation
 
 Separate permission to read from permission to mutate. Capture each pull request's actual head and base repositories, refs, and SHAs; ownership and active-work evidence; checks and review state; conversation comments; submitted reviews; linked-issue comments; and nested review threads with every thread comment. Paginate both threads and their comments. Use GitHub's `isResolved` state, and investigate outdated unresolved threads against current code. An API failure, incomplete page, or unknown permission is incomplete inspection, not evidence of no findings. Refresh relevant state before every mutation and before final handoff.
 
-Use [review feedback triage](../../references/review-feedback-triage.md) for inventory, finding classification, correction and follow-up routing, urgent scheduling, finite correction budgets, durable two-way links, and safe GitHub Update branch handling. A same-account author is not by itself proof that this agent owns a pull-request branch. The inventory happens even when no new issue is ready, and it must finish before ordinary issue-group selection.
+Use [review feedback triage](../../references/review-feedback-triage.md) for inventory, classification, corrections and follow-ups. Include [branch refresh and conflict repair](../../references/review-feedback-triage.md#7-refresh-and-repair-pr-branches) even without review findings or new ready issues. Finish inventory before ordinary group selection. A same-account author alone cannot establish ownership.
+
+When a stale or conflicting head reopens authorized work, reevaluate obsolete review or merge waits. Preserve unrelated blockers and active claims. Keep actionable unclaimed repairs eligible like deferred corrections, reserve capacity under [claim rules](../04_claim/guide.md) and resume only on the existing PR branch. Set active state only when work begins.
