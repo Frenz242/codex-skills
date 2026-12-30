@@ -155,7 +155,9 @@ powershell -NoProfile -File tests/test_installer_launcher.ps1
 powershell -NoProfile -File install.ps1 -Target windows --source . --list
 ```
 
-`--source` is an explicit offline/development override and does not check GitHub `main`. Tests use disposable destinations and synthetic content; CI runs the Python behavior suite on Windows, macOS, and Linux. WSL launcher tests simulate enumeration and dispatch, so a live WSL install remains a separate platform smoke check.
+`--source` is an explicit offline/development override and does not check GitHub `main`. Tests use disposable destinations and synthetic content. WSL launcher tests simulate enumeration and dispatch, so a live WSL install remains a separate platform smoke check.
+
+Matching pushes and pull requests run the installer tests on Windows and Linux. For a macOS compatibility check, open **Actions > Skill installer > Run workflow** and select the branch to test. This manual run uses only macOS.
 
 ## Usage
 
