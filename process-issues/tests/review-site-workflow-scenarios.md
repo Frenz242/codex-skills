@@ -18,7 +18,10 @@ GitHub/Sites state merely to exercise these descriptions.
 | Repeat run or explicit later change | Respect the saved answer; change it only when the user explicitly changes the repository preference. Recheck before writing to avoid stale overwrites. |
 | Unattended run with no answer channel | Leave undecided and report the pending question; no hub writes. Independent work may continue. |
 | First setup/repeat run | Retain one native Site ID and local source; never create a Site in publisher code. Repeated bundle produces one PR entry. |
-| Web project | Built-in Codex browser captures actual screenshots/video; incompatible capture provenance is rejected. Opening a panel alone is not capture proof. |
+| Web project | Prefer actual built-in capture even with Edge permission. Opening a panel alone is insufficient. |
+| Missing built-in web capture | Only with Hub opt-in and explicit owner or saved repository permission, use the reviewed headless Edge test. Record Playwright, version, UTC, both revisions, desktop and emulated narrow viewports, scenario and limitation. Inspect all four real PNGs and silent H.264 interaction when supported. Use UI / other / authorized-computer-use. |
+| Denial or missing Edge authorization | Stop fallback. Never launch on enrollment alone or bypass a denied tool. |
+| Recording fails | Publish only independently inspected, decoded screenshots. Confirm current receipt, revision and stored bytes. Keep the demonstration unverified, explain the missing video and preserve separate acceptance gates. |
 | Terminal project | Prefer built-in terminal; record reason for another authorized terminal. Real semantic output may make video unnecessary. |
 | Native/other project | Computer use follows existing session grants. Request only additional permissions actually needed. |
 | Nonvisual work | Meaningful semantic evidence; justified video exemption. Synthetic fixture is not live proof. |

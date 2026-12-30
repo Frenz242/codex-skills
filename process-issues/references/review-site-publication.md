@@ -99,16 +99,16 @@ Select the capture surface by the project being demonstrated:
 
 | Project | Evidence capture |
 | --- | --- |
-| Web or browser-based | Use Codex's built-in browser for screenshots and video of the actual running application. Do not substitute external-browser or computer-use captures. |
+| Web or browser-based | Use Codex's built-in browser for the running application. Only when unavailable, check the [owner-authorized headless Edge fallback](review-capture.md#headless-edge-fallback). |
 | PowerShell, CLI or other terminal project | Use Codex's built-in terminal where possible. If unavailable, record why and use an already authorized terminal; meaningful command output may be better than video. |
 | Other projects, including native applications | Use computer use under permissions already granted to this session. Request only missing access required for the specific capture/action; do not ask again for existing authorization. |
 | Nonvisual change | Use real semantic/output evidence. A video may be not applicable with a concrete reason. |
 
 Discover the available built-in browser/terminal and capture interfaces in the
 current runtime. Opening a Codex panel is not proof of capture capability.
-Do not invent tool calls or use a computer-use/browser-use fallback for web
-evidence when built-in browser capture is unavailable. Record that gap as
-`not verified`, retain finalized evidence and identify the missing capability.
+Never route around a policy, tool or approval denial. If no permitted capture
+path exists, record the gap as `not verified`, retain finalized evidence and
+identify the missing capability.
 Only ask for additional access when it is actually needed. Existing session
 permissions do not waive platform approval checks.
 
@@ -122,7 +122,7 @@ behavior. Avoid sensitive data before capture; inspect all finalized assets.
 
 Use ffmpeg/ffprobe only to encode, trim, decode or validate actual captures.
 They are not the capture source. A sequence assembled from genuine built-in
-browser frames must retain the actual interaction order; record frame-capture
+browser or authorized Edge frames must retain the actual interaction order. Record frame-capture
 and assembly details rather than implying native video recording. Never
 invent intermediate behavior. Rehash after redaction or encoding.
 
@@ -133,6 +133,11 @@ requires provenance for media. A terminal fallback requires a limitation.
 Describe the actual tool/session/export, scenario and outcome in `tool`;
 keep private session IDs and unnecessary paths in local provenance sidecars.
 These declarations are assertions to verify, not proof supplied by a validator.
+
+For headless Edge use the existing v1 UI pairing `other` and
+`authorized-computer-use`. Identify the actual web scenario and generator
+explicitly. Follow [screenshot-only delivery](review-capture.md#screenshot-only-delivery)
+when recording fails. The verified UI rule below still applies.
 
 ## Write the owner runbook
 

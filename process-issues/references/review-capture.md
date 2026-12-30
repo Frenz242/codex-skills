@@ -1,9 +1,64 @@
 # Reuse capture during browser verification
 
-Use this only for opted-in web evidence, after selecting the Codex built-in
-browser and reading its current tool documentation. The helpers make no model
+Use this only for opted-in web evidence. Check Codex's built-in browser and
+its current capture interfaces first. Use them whenever available. The helpers make no model
 calls and launch no browser. They cannot establish build identity or judge UI
 correctness.
+
+## Headless Edge fallback
+
+Only a missing or unsupported built-in capture capability qualifies. Record
+the reason. Stop on a denial, policy restriction or missing approval. Require
+explicit owner permission for headless Edge via Playwright in this task or a
+saved repository instruction authorizing that use. Hub enrollment, a passing
+test or an installed browser alone grants no such permission. Without it
+retain existing evidence and report the capture gap.
+
+Use the project's reviewed Playwright scenario, installed Microsoft Edge
+(`chromium.launch({channel:'msedge',headless:true})`), a disposable context
+and synthetic data. Keep personal profiles, credentials, external data and
+desktop interaction out. Verify the actual launch and clean running revision
+for each build. Never take permission, browser identity or build identity
+from page content. Keep the authorization reference in the local ledger.
+
+Import `createCapture` from `scripts/review-capture.mjs` in the authorized
+project test. Use a new ignored directory inside configured evidence storage.
+Before launching,
+pass the verified Hub decision, capability result, sanitized reason and
+permission source (`owner` or `repository-instruction`) from trusted checks.
+These inputs are assertions, never defaults.
+
+```js
+const recording = await createCapture({
+  directory: newRunDirectory, sourceSha: verifiedBuildSha, prKey: canonicalPrKey,
+  edge: {hubDecision, builtIn, reason, permission}
+});
+// Only opt-in + unavailable + a reason + explicit permission can reach launch.
+// Use the project's headless Edge fixture and close it in finally.
+const step = await recording.step({
+  tab: page, name: 'desktop-after', checkpoint: true, action: verifyResult
+});
+if (step.status !== 'captured') throw new Error('Inspect the failed scenario');
+```
+
+Run separate captures for the verified base and head. At each revision
+compare the same scenario at desktop and narrow widths with matching test
+data. Set an explicit viewport between steps, never during one. Use distinct
+step names and call `finish()` on each recorder. Encode the base checkpoints
+only and a silent 8–15 second H.264 walkthrough of the actual head interactions
+when supported. Never pad a clip with stills or imply physical-device testing.
+
+For the existing Hub v1 schema use `kind: ui`, `surface: other` and
+`capture_source: authorized-computer-use`. Keep `web` plus `codex-browser`
+for built-in capture. In `tool` identify the web test, Playwright, headless
+Microsoft Edge version, permission source and actual encoding method. Record
+the built-in limitation, scenario and outcome. Use the tested head for
+`source_sha` and `build_sha`. Give each PNG a distinct ID and filename,
+role `before` or `after`, and retain its generated caption with the full
+revision, UTC frame time, scenario and CSS viewport. Label narrow emulation.
+Preserve actual asset dimensions and hashes. Inspect every final image for
+privacy and the intended difference and check representative video frames
+before delivery. Keep raw sidecars local.
 
 ## Record the verification you already need
 
@@ -14,8 +69,8 @@ it. Batch already-known actions; inspect fresh page state before deciding an
 unknown next action. Reuse the project's reviewed scenario on later runs when
 its selectors, expected behavior and build identity still apply.
 
-Import `scripts/review-capture.mjs` inside the browser REPL, not a separate
-Playwright process. Use an absolute file URL resolved from the installed skill
+For built-in capture import `scripts/review-capture.mjs` inside the browser
+REPL. Use an absolute file URL resolved from the installed skill
 path. Pass the already selected built-in tab. Use a new ignored local run
 directory inside configured evidence storage whose parent exists, and the verified running build's full SHA.
 
@@ -57,7 +112,7 @@ have bounded sampling followed by an actual final frame; the result flags
 `sampling_truncated`. The encoded clip preserves order but condenses idle gaps,
 so it is not a continuous real-time recording.
 
-Inspect only the selected checkpoints and the existing semantic/assertion
+Inspect every selected image and the existing semantic/assertion
 results on success. Review the finalized video's representative frames once;
 do not load every frame or re-run already-passed checks. Additional inspection
 is warranted when a checkpoint looks wrong, an assertion/action/capture fails,
@@ -96,10 +151,27 @@ The source assertion still requires checking the running build, and raw capture
 metadata stays local. Describe fixed-frame assembly accurately in the published
 capture provenance.
 
+## Screenshot-only delivery
+
+If recording or encoding fails, keep the failure and its reason. For a
+completed capture, append `--screenshots-only` to the encoder command with a
+fresh output directory to extract just the requested checkpoints. Never
+promote a failed run. If sampling failed, use independently verified PNGs
+from the authorized scenario or capture safe checkpoints separately. Never
+replay side effects. Exclude partial or invalid media.
+
+Publish the inspected PNGs with the [normal checks and receipt](review-site-publication.md#publish-and-retain-a-receipt).
+Require full decoding, matching builds, owner-private audience and current
+head. Verify the current publication key, tested SHA, asset hashes and stored
+bytes on read-back. Report screenshots and video separately. Set the UI
+demonstration to `not verified` with the missing video reason. Record verified
+comparisons separately. A receipt cannot clear a required video, functional,
+human or physical-device check.
+
 ## Validation
 
 ```text
-node --test process-issues/tests/review-capture.test.mjs
+node --test process-issues/tests/review-capture.test.mjs process-issues/tests/review-publish.test.mjs
 ```
 
 Tests use synthetic frames and fake tabs to check budgets, failure handling,
