@@ -73,6 +73,8 @@ Only verification explicitly classified as optional or `not applicable` may be d
 
 During yeet runs, publish [PR Hub progress updates](../../references/yeet-mode.md#keep-the-pr-review-hub-current) from the first draft through disposition. The timing below governs final evidence and review readiness.
 
+If recording failed, [publish the verified screenshots](../../references/review-capture.md#screenshot-only-delivery) with the limitation and verify the receipt. Keep the UI demonstration `not verified` and enforce any required video, functional and human checks independently.
+
 When a PR needs an owner test or confirmation, put the instructions in the PR
 Review Hub as an [inline owner runbook](../../references/review-site-publication.md#write-the-owner-runbook).
 Verify the copy controls and direct source, scenario and reporting links on the

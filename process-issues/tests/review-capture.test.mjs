@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {createCapture} from '../scripts/review-capture.mjs';
 import {encodeCapture} from '../scripts/review-capture-encode.mjs';
 
@@ -13,6 +14,57 @@ const root=await mkdtemp(path.join(tmpdir(),'review-capture-test-'));
 let serial=0;
 const folder=()=>path.join(root,String(serial++));
 const tab={screenshot:async()=>jpeg};
+const edge={hubDecision:'opt-in',builtIn:'unavailable',reason:'Synthetic missing capture interface',permission:'owner'};
+test('Edge is unavailable without both approvals and an unavailable built-in capture interface',async()=>{
+  for(const change of [{permission:undefined},{permission:true},{hubDecision:'opt-out'},{hubDecision:undefined},
+    {builtIn:'available'},{builtIn:'denied'},{builtIn:undefined},{reason:' '}])
+    await assert.rejects(createCapture({directory:folder(),sourceSha:sha,edge:{...edge,...change}}),/explicit permission/);
+});
+test('missing scenario names are rejected before the action runs',async()=>{
+  const c=await createCapture({directory:folder(),sourceSha:sha,framesPerStep:2});
+  let invoked=false;
+  for (const name of [undefined,null,123])
+    await assert.rejects(c.step({tab,name,action:async()=>{invoked=true;}}),/step name/);
+  assert.equal(invoked,false);
+});
+test('authorized Playwright page adapter preserves provenance and exports only selected checkpoints on request',async()=>{
+  // Exercise the adapter with synthetic image bytes. This is not a browser run.
+  const viewport={width:640,height:360};
+  const image=spawnSync('ffmpeg',['-v','error','-f','lavfi','-i','color=c=blue:s=640x360','-frames:v','1','-f','mjpeg','-']);
+  assert.equal(image.status,0,String(image.stderr));
+  const page={context:()=>({browser:()=>({version:()=>'123.4.5.6'})}),viewportSize:()=>viewport,
+    screenshot:async options=>{assert.deepEqual(options,{type:'jpeg',fullPage:false});return image.stdout;}};
+  const c=await createCapture({directory:folder(),sourceSha:sha,edge:{...edge,permission:'repository-instruction'},framesPerStep:2});
+  await c.step({tab:page,name:'desktop-after',checkpoint:true,action:async()=>{}});
+  const {manifest}=await c.finish(),record=JSON.parse(await readFile(manifest));
+  assert.equal(record.edge.version,'123.4.5.6');
+  assert.deepEqual(record.steps[0].viewport,viewport);
+  assert.equal(record.steps[0].name,'desktop-after');
+  assert.ok(Date.parse(record.frames[1].at));
+  const cli=fileURLToPath(new URL('../scripts/review-capture-encode.mjs',import.meta.url));
+  const r=spawnSync(process.execPath,[cli,manifest,folder(),sha,'--screenshots-only'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr);
+  const result=JSON.parse(r.stdout);
+  assert.equal(result.source,'authorized-computer-use');
+  assert.equal(result.source_sha,sha);
+  assert.deepEqual(result.assets.map(a=>a.mime),['image/png']);
+  assert.match(result.assets[0].caption,/Playwright headless Microsoft Edge 123\.4\.5\.6/);
+  for (const value of ['desktop-after','640x360',record.frames[1].at,sha])
+    assert.ok(result.assets[0].caption.includes(value));
+  await assert.rejects(encodeCapture(manifest,folder(),'b'.repeat(40),{screenshotsOnly:true}),/SHA mismatch/);
+  record.steps[0].viewport=null;
+  await writeFile(manifest,JSON.stringify(record));
+  await assert.rejects(encodeCapture(manifest,folder(),sha,{screenshotsOnly:true}),/viewport/);
+  record.steps[0].viewport=viewport;
+  const missing=structuredClone(record);
+  delete missing.steps[0].name;
+  for (const frame of missing.frames) delete frame.step;
+  await writeFile(manifest,JSON.stringify(missing));
+  await assert.rejects(encodeCapture(manifest,folder(),sha,{screenshotsOnly:true}),/scenario/);
+  delete record.edge.permission;
+  await writeFile(manifest,JSON.stringify(record));
+  await assert.rejects(encodeCapture(manifest,folder(),sha,{screenshotsOnly:true}),/explicit permission/);
+});
 test('actions run once; distinct steps preserve order and bounded checkpoints',async()=>{
   const dir=folder(),c=await createCapture({directory:dir,sourceSha:sha,fps:12,framesPerStep:2});
   let actions=0;

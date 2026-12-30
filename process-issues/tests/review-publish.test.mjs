@@ -2,13 +2,58 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {publishReview,verifySite} from '../scripts/review-publish.mjs';
 import {handleReview} from '../scripts/review-service.mjs';
-import {publicationKey} from '../scripts/review-bundle.mjs';
+import {publicationKey,digest} from '../scripts/review-bundle.mjs';
+import {spawnSync} from 'node:child_process';
 import {fixture} from './fixtures/review-bundles.mjs';
 import {storage} from './fixtures/review-storage.mjs';
 const origin='https://review.example.chatgpt.site';
 const config={schema_version:1,enabled:true,required:false,site:{project_id:'synthetic-site',origin},repository:{host:'github.example',id:101},auth:{method:'sites-service-and-publisher-key',service_token_env:'SITES_TOKEN',publisher_key_env:'PUBLISHER_KEY'},output_directory:'.codex/reviews',media:{target_seconds:10,max_file_bytes:1024*1024,max_bundle_bytes:2*1024*1024,ffmpeg:'ffmpeg',ffprobe:'ffprobe'}};
 function metadata(){return {id:'synthetic-site',current_user_role:'owner',current_live_url:origin,access_mode:'custom',siwc_bypass_bearer_token:'synthetic-service',access_policy:{access_mode:'custom',allowed_users:[{account_user_id:'synthetic-owner',role:'owner'}],allowed_account_user_ids:['synthetic-owner'],allowed_groups:[],allowed_workspace_group_ids:[],allowed_tenant_group_ids:[],allowed_editors:[],external_visitor_count:0}};}
 async function input(env){const m=await fixture();env.REVIEW_PUBLISHER_KEY='synthetic-publisher-secret-for-tests';return {config,manifest:m,assets:new Map(),site:metadata(),metadataReadAt:new Date().toISOString(),publisherKey:env.REVIEW_PUBLISHER_KEY,observe:async()=>({...m.observed_github,observed_at:new Date().toISOString()}),fetchImpl:async(url,options)=>handleReview(new Request(url,options),env)};}
+test('v1 screenshot-only Edge delivery verifies stored bytes without claiming a verified walkthrough',async()=>{
+ const env=storage();
+ try{
+  const i=await input(env),m=i.manifest;
+  m.revision.build_sha=m.revision.head_sha;
+  m.demonstration={kind:'ui',surface:'other',capture_source:'authorized-computer-use',state:'not verified',
+   tool:'Synthetic Playwright headless Microsoft Edge 123.4 fixture, built-in unavailable, owner authorized',
+   scenario:'Desktop and narrow comparison',outcome:'Synthetic screenshots only',source_sha:m.revision.head_sha,
+   limitation:'Video recording unavailable. Narrow viewport is emulated.'};
+  for(const [width,height] of [[1280,720],[390,844]])for(const role of ['before','after']){
+   const id=role+'-'+width,revision=role==='before'?m.revision.base_sha:m.revision.head_sha;
+   const image=spawnSync('ffmpeg',['-v','error','-f','lavfi','-i','color=c='+(role==='before'?'blue':'red')+':s='+width+'x'+height,'-frames:v','1','-f','image2pipe','-vcodec','png','-']);
+   assert.equal(image.status,0,String(image.stderr));
+   const bytes=image.stdout;
+   i.assets.set(id,bytes);
+   m.assets.push({id,role,filename:id+'.png',mime:'image/png',width,height,bytes:bytes.length,sha256:await digest(bytes),
+    caption:'Synthetic '+role+' '+width+'x'+height+' '+revision+' '+m.revision.captured_at,duration_ms:null,codec:null});
+  }
+  const publish=async()=>{m.publication.key=await publicationKey(m);return publishReview(i);};
+  i.site.access_mode='public';
+  await assert.rejects(publish(),/owner-private/);
+  i.site=metadata();
+  m.demonstration.state='verified';
+  await assert.rejects(publish(),/screenshots and video/);
+  m.demonstration.state='not verified';
+  m.demonstration.source_sha=m.revision.base_sha;
+  await assert.rejects(publish(),/source does not match/);
+  m.demonstration.source_sha=m.revision.head_sha;
+  const first=i.assets.get(m.assets[0].id);
+  first[0]^=1;
+  await assert.rejects(publish(),/hash|integrity/i);
+  first[0]^=1;
+  assert.equal(env.objects.size,0);
+  const receipt=await publish();
+  assert.equal(receipt.tested_sha,m.revision.head_sha);
+  assert.equal(receipt.publication_key,m.publication.key);
+  assert.equal(receipt.stored_bytes_verified,true);
+  assert.equal(receipt.disposition,'current');
+  assert.deepEqual(new Set(receipt.asset_hashes.map(a=>a.sha256)),new Set(m.assets.map(a=>a.sha256)));
+  assert.equal(env.objects.size,4);
+  env.objects.values().next().value[0]^=1;
+  await assert.rejects(publish(),/Stored asset integrity/);
+ }finally{env.close();}
+});
 test('disabled publishing never observes GitHub, writes storage or requests credentials',async()=>{
  const result=await publishReview({config:{schema_version:1,enabled:false},fetchImpl:()=>{throw Error('must not run')}});assert.equal(result.status,'disabled');
 });
