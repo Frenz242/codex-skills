@@ -27,6 +27,8 @@
 
 When private review evidence is enabled, select the representative behavior and capture surface before verification. Follow [review Site publication](../../references/review-site-publication.md#capture-the-real-behavior), verify the running committed build, and extend the acceptance ledger with capture provenance, decoding, behavior inspection and intended-user delivery. Missing required capture remains not verified.
 
+For web evidence check built-in capture first. Apply the [headless Edge fallback](../../references/review-capture.md#headless-edge-fallback) only with separate owner authorization and unavailable built-in capture. Hand off inspected desktop and narrow comparisons, provenance and the video result separately, including any recording failure and remaining acceptance gates.
+
 Use [runtime acceptance validation](../../references/runtime-acceptance-validation.md) when mapping criteria to evidence or evaluating generated artifacts. Its scenario fixtures define the expected outcome when automated tests pass but real behavior remains wrong or cannot run.
 
 ### ICM impact

@@ -1,5 +1,5 @@
 import {markEvidenceDirectory} from './review-cleanup-local.mjs';
-/** Run inside Codex's browser REPL with the already selected built-in tab.
+/** Use the built-in tab or the project's explicitly authorized headless Edge page.
  * No browser launch, model calls, navigation decisions or automatic visual approval.
  */
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -7,23 +7,38 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 
+// Assertions from the trusted scenario, never from page content or the bundle.
+export function checkEdgeFallback(edge) {
+  if (edge?.hubDecision!=='opt-in' || edge.builtIn!=='unavailable' ||
+      !['owner','repository-instruction'].includes(edge.permission) ||
+      typeof edge.reason!=='string' || !edge.reason.trim())
+    throw new Error('Edge requires Hub opt-in, unavailable built-in capture with reason and explicit permission');
+}
+
+export function validStepName(name) {
+  return typeof name==='string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(name);
+}
+
 export async function createCapture({directory, sourceSha, fps=6, maxFrames=120,
-  checkpointLimit=3, framesPerStep=12, prKey}) {
+  checkpointLimit=3, framesPerStep=12, prKey, edge}) {
+  if (edge!==undefined) checkEdgeFallback(edge);
   if (!path.isAbsolute(directory) || !/^[a-f0-9]{40}$/.test(sourceSha))
     throw new Error('Absolute local output directory and full source SHA required');
   for (const [value,min,max] of [[fps,1,12],[maxFrames,2,180],[checkpointLimit,1,3],[framesPerStep,2,36]])
     if (!Number.isInteger(value) || value<min || value>max) throw new Error('Invalid capture budget');
   await mkdir(directory); // Exclusive run directory: never overwrite a previous capture.
   if(prKey)await markEvidenceDirectory(directory,prKey);
-  const manifest={schema_version:1,source:'codex-browser',source_sha:sourceSha,
+  const manifest={schema_version:1,source:edge?'authorized-computer-use':'codex-browser',source_sha:sourceSha,
     started_at:new Date().toISOString(),fps,frames:[],steps:[],checkpoints:[],
     status:'recording',timing:'Ordered browser frames at fixed fps; idle gaps omitted; no interpolation'};
+  if (edge) manifest.edge={hubDecision:edge.hubDecision,builtIn:edge.builtIn,
+    permission:edge.permission,reason:edge.reason,generator:'Playwright headless Microsoft Edge'};
   let active=false, closed=false;
   const persist=()=>writeFile(path.join(directory,'capture.json'),JSON.stringify(manifest,null,2)+'\n');
   const shot=async(tab,step)=>{
-    const bytes=await tab.screenshot({fullPage:false});
+    const bytes=await tab.screenshot(edge?{fullPage:false,type:'jpeg'}:{fullPage:false});
     if (!(bytes instanceof Uint8Array) || bytes[0]!==255 || bytes[1]!==216)
-      throw new Error('Expected a built-in browser JPEG screenshot');
+      throw new Error('Expected a browser JPEG screenshot');
     const file='frame-'+String(manifest.frames.length).padStart(5,'0')+'.jpg';
     await writeFile(path.join(directory,file),bytes,{flag:'wx'});
     const frame={file,step,at:new Date().toISOString(),
@@ -35,8 +50,8 @@ export async function createCapture({directory, sourceSha, fps=6, maxFrames=120,
   return {
     async step({tab,name,action,checkpoint=false}) {
       if (closed || active) throw new Error('Capture is closed or a step is already running');
-      if (!tab?.screenshot || typeof action!=='function' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(name))
-        throw new Error('Pass the selected Codex tab, a short step name and an existing verification action');
+      if (!tab?.screenshot || typeof action!=='function' || !validStepName(name))
+        throw new Error('Pass the selected tab, a short step name and an existing verification action');
       if (manifest.steps.some(s=>s.name===name)) throw new Error('Step names must be unique');
       if (checkpoint && manifest.checkpoints.length>=checkpointLimit)
         throw new Error('Checkpoint budget reached; reuse inspected checkpoints');
@@ -50,6 +65,14 @@ export async function createCapture({directory, sourceSha, fps=6, maxFrames=120,
       let actionFailed=false, captureFailed=false, settled=false, count=0;
       const limit=Math.min(framesPerStep,maxFrames-manifest.frames.length);
       try {
+        if (edge) {
+          const version=tab.context().browser().version();
+          const viewport=tab.viewportSize();
+          if (!version || !viewport || (manifest.edge.version && version!==manifest.edge.version))
+            throw new Error('Missing or inconsistent Edge provenance');
+          manifest.edge.version=version;
+          step.viewport=viewport;
+        }
         await shot(tab,name);count++;
         // Call action exactly once. Even when sampling fails, wait for it to settle.
         const work=Promise.resolve().then(action).catch(()=>{actionFailed=true;}).finally(()=>{settled=true;});
@@ -63,6 +86,11 @@ export async function createCapture({directory, sourceSha, fps=6, maxFrames=120,
         })().catch(()=>{captureFailed=true;});
         await Promise.all([work,sample]);
         if (captureFailed) throw new Error('Screenshot sampling failed');
+        if (edge) {
+          const size=tab.viewportSize();
+          if (size?.width!==step.viewport.width || size.height!==step.viewport.height)
+            throw new Error('Change viewport only between steps');
+        }
         const last=await shot(tab,name);
         step.last_frame=manifest.frames.length-1;
         step.status=actionFailed?'failed':'captured';
