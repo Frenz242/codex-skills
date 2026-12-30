@@ -8,7 +8,7 @@
 ## Process
 
 1. Check the input against the current task and the [workflow](../../CONTEXT.md). Resolve missing prerequisites before the affected action.
-2. Use [the stage guide](guide.md). Reserve capacity and check for concurrent ownership immediately before creating the branch and posting the claim.
+2. Use [the stage guide](guide.md). Reserve capacity and check for concurrent ownership before creating a branch or resuming a verified existing PR and posting the claim.
 3. Link the evidence for this step and note any unresolved prerequisite.
 
 ## Outputs

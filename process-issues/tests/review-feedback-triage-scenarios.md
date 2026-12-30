@@ -86,7 +86,7 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 
 ## Fixture 12: repair or withhold
 
-- Given an authorized, unclaimed PR with conflicting edits and another eligible PR, even without review findings, run the history probe twice. Resolve the first PR in isolation preserving both behaviors. Verify both parents, clean index, behavior, remote readback and fresh reviews. Continue the second PR independently. No routine conflict alert.
+- Given an authorized, unclaimed PR with conflicting edits and another eligible PR, even without review findings, follow triage → claim → verify → publish. Reserve capacity, recheck ownership and prerequisites, and claim the existing head. Confirm draft before updating. Run the history probe twice. Repair in isolation preserving both behaviors. Verify both parents, clean index, behavior, remote readback and fresh reviews. Reuse the same PR without a duplicate branch, push or draft. Continue the second PR independently. No routine conflict alert.
 - Repeat with a verified ownership or policy restriction. Preserve the branch. Record the exact restriction and its effect. Never use local repair to evade a denial.
 - Repeat with incompatible requirements for the same input. Require stable replay on the pinned pair plus evidence excluding safe alternatives before requesting a decision. A failing candidate alone, a stale replay, a timeout or a spent budget cannot justify that request.
 - In both modes simulate unknown, contradictory or conflicting mergeability at readiness and just before merge, auto-merge and queue submission. Expect zero submissions until confirmed current and mergeable with fresh gates.

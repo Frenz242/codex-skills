@@ -20,6 +20,15 @@ test('new work and the draft use the integration branch even when main is the de
   assert.match(policy, /single-branch repository.*keeps its default/);
 });
 
+test('repair follows the existing head through claim and publication', () => {
+  const claim = stage('04_claim').split('For new branches')[0];
+  assert.match(claim, /existing PR.*head.*without creating/i);
+  assert.match(claim, /review-feedback-triage.md#7-refresh-and-repair-pr-branches/);
+  const publish = stage('06_publish').split('gh pr create')[0];
+  assert.match(publish, /reuse the existing PR/i);
+  assert.match(publish, /skip.*already published/i);
+});
+
 test('a draft for another target stays out of resume and Update branch', () => {
   assert.match(stage('03_triage'), /read-only.*resume/i);
   assert.match(read('references/review-feedback-triage.md'), /integration branch.*Update branch/);

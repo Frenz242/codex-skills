@@ -4,9 +4,11 @@
 
 After linking a PR or changing draft, review or label state, [recheck native fields](../../references/issue-board.md) on the affected issues. GitHub automation can move cards independently of labels.
 
+For a correction or branch refresh, reuse the existing PR and verified head ref. Skip commit, push and creation steps for an already published result. Update evidence on the same draft, retain existing links and apply all readback, review and readiness checks.
+
 1. Create logical, reviewable commits that follow repository instructions. Include only files belonging to the issue group.
 2. [Recheck the target](../../references/integration-branch.md#check-the-live-target), push the feature branch without force and set its upstream.
-3. Reconfirm the authorized integration branch. Open one draft per completed group with `gh pr create --draft --base <integration-branch>`. [Verify the returned base and head](../../references/integration-branch.md#check-the-live-target) immediately and before each readiness transition. Include:
+3. Reconfirm the authorized integration branch. For new work only, open one draft per completed group with `gh pr create --draft --base <integration-branch>`. [Verify the returned base and head](../../references/integration-branch.md#check-the-live-target) immediately and before each readiness transition. Include:
    - a clear summary with the integration target and any separately gated promotion or deployment;
    - addressed issue numbers;
    - a `## Verification` section that separately records automated checks, runtime or behavioral commands, output or artifact review, and the acceptance-evidence ledger;
