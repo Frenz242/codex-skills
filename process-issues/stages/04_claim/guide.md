@@ -26,7 +26,9 @@ Reserve slots before dispatch. Two issues sharing a PR use two slots. Assign eac
 
 ## 6. Create branches and claim work
 
-For each group:
+For an authorized existing PR, recheck capacity, hard prerequisites, scope, ownership and the [live target](../../references/integration-branch.md#check-the-live-target). Verify the existing PR and exact head, then resume in isolation without creating another branch or PR. Apply steps 5–6 when active work begins, using the confirmed existing branch and reusing any current claim. For [branch repair](../../references/review-feedback-triage.md#7-refresh-and-repair-pr-branches) carry both pinned IDs through verification and publication.
+
+For new branches follow all steps below.
 
 1. Fetch without overwriting local work. Recheck the recorded policy and start from the current tip of the authorized remote integration branch. Follow repository branch-naming instructions. Otherwise, choose the prefix from the primary issue type:
 
@@ -39,7 +41,7 @@ For each group:
 2. Recheck immediately before branch creation that no branch or open pull request now addresses the selected issues.
 3. Recheck every hard prerequisite immediately before branch creation and verify that required changes are reachable from the remote integration branch and any separately required destination. If a prerequisite is still unresolved, apply `agent:blocked`, identify the blocker, and stop that issue without crossing into the prerequisite's scope.
 4. Create one branch for the group, using a separate worktree when needed to isolate unrelated local changes.
-5. Only after branch creation succeeds and active work begins, remove every obsolete primary workflow state, add `agent:in-progress`, and remove `agent:ready` on each selected issue.
+5. Only after the branch is verified and active work begins, remove obsolete primary states and apply `agent:in-progress` on each selected issue.
 6. [Mirror the claim](../../references/issue-board.md) and comment on each selected issue with the exact branch name and the grouped issue numbers. Do not claim implementation is complete.
 
 If branch creation fails or active work has not begun, do not apply `agent:in-progress`.

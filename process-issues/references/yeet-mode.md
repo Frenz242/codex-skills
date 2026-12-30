@@ -29,6 +29,8 @@ When a human preference creates a concrete maintenance, performance or safety co
 
 ## Review and merge
 
+[Refresh and repair authorized PRs](review-feedback-triage.md#7-refresh-and-repair-pr-branches) during monitoring, after integration changes and at the merge gate. Revisit remaining PRs after each merge. Keep independent work moving and apply the conflict proof requirement before any escalation, including a decision request.
+
 Use the [feedback triage workflow](review-feedback-triage.md) when taking on an existing PR, while waiting for review or checks, after pushing corrections, and immediately before merge. Read all pages of PR conversation comments, submitted reviews, inline threads and their replies, and linked-issue comments. Compare stable IDs and edit timestamps or content fingerprints, including resolved threads with new replies. Verify and respond to actionable items, fix and test in-scope defects, and track independent follow-ups under the usual scope rules. If the last refresh surfaces a blocker or a source cannot be inspected, defer the merge until reconciled. A clean code-review verdict alone does not clear conversation feedback.
 
 1. At meaningful checkpoints on a complex issue or large diff, run the installed `ponytail-review` skill, for example after the core design is testable and again when later changes affect its conclusions. Ask for security, application performance under realistic load, and general engineering practices, including component reuse. If unavailable, continue with independent subagent review and distinguish that review in the evidence.

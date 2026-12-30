@@ -4,9 +4,11 @@
 
 After linking a PR or changing draft, review or label state, [recheck native fields](../../references/issue-board.md) on the affected issues. GitHub automation can move cards independently of labels.
 
+For a correction or branch refresh, reuse the existing PR and verified head ref. Skip commit, push and creation steps for an already published result. Update evidence on the same draft, retain existing links and apply all readback, review and readiness checks.
+
 1. Create logical, reviewable commits that follow repository instructions. Include only files belonging to the issue group.
 2. [Recheck the target](../../references/integration-branch.md#check-the-live-target), push the feature branch without force and set its upstream.
-3. Reconfirm the authorized integration branch. Open one draft per completed group with `gh pr create --draft --base <integration-branch>`. [Verify the returned base and head](../../references/integration-branch.md#check-the-live-target) immediately and before each readiness transition. Include:
+3. Reconfirm the authorized integration branch. For new work only, open one draft per completed group with `gh pr create --draft --base <integration-branch>`. [Verify the returned base and head](../../references/integration-branch.md#check-the-live-target) immediately and before each readiness transition. Include:
    - a clear summary with the integration target and any separately gated promotion or deployment;
    - addressed issue numbers;
    - a `## Verification` section that separately records automated checks, runtime or behavioral commands, output or artifact review, and the acceptance-evidence ledger;
@@ -43,7 +45,7 @@ Do not leave an issue marked `agent:in-progress` after active agent work stops. 
 
 ### Publish review-ready pull requests
 
-Check GitHub code review and actionable feedback whenever handing off a ready PR, including one already ready when the run began.
+Recheck the [live target and mergeability](../../references/integration-branch.md#check-the-live-target) before readiness, at handoff and before any merge request. Route drift or conflicts through [branch repair](../../references/review-feedback-triage.md#7-refresh-and-repair-pr-branches) and repeat verification on the resulting pair. Continue checking feedback on existing ready PRs.
 
 1. Before marking the PR ready, snapshot the head SHA, PR conversation comments, submitted review bodies, inline review threads with all replies, and linked-issue comments. Paginate each source. Use stable IDs, edit timestamps or content fingerprints, and thread resolution state to detect changes. Triage existing actionable feedback too.
 2. Once ready, check the configured code review for the current head immediately. In an ordinary run, proceed without waiting or polling if GitHub shows the review queued or running. If review is unconfigured, status is unavailable, or no request is visible, report what GitHub shows. Green CI and a result on an older commit cannot establish completion.

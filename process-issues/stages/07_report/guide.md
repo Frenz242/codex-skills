@@ -23,7 +23,9 @@ For each human action, provide enough information to act without searching throu
 - Replace vague phrases such as "financial evidence," "confirm compatibility," or "attribution decision" with the actual discrepancy, requested evidence, test, or choice. If details could not be established, say exactly what is missing and who or what can supply it when known.
 - Put recommendations beside the actions they support. Do not repeat those actions elsewhere in the summary.
 
-Keep non-human blockers visible with their exact dependency and next step; do not manufacture a user action for work the agent can perform. Report unfinished work when an implementation or correction budget is exhausted, including what remains and how to resume. Routine budget consumption does not belong in the summary.
+Keep non-human blockers visible with their exact dependency and next step. Report unfinished work when a budget is exhausted, including what remains and how to resume. Routine budget consumption does not belong in the summary.
+
+Apply the [conflict proof gate](../../references/review-feedback-triage.md#prove-a-blocker-before-escalation) to progress updates and final reports. Omit routine sync and repair details. For inconclusive work give only the actual PR state and outstanding verification. Never turn that into a conflict alert or a request for user intervention.
 
 Retain detailed evidence in the running ledger and required issue/PR records or structured worker handoff: exact validation commands and per-criterion evidence, feedback dispositions and response links, pagination/authorization details, observed review status, correction counts, branch names/SHAs, and routine workflow-state changes. This summary format does not relax those workflow requirements or authorize extra comments solely to hold report detail. Surface any inspection failure or uncertainty that materially limits the outcome. Provide full audit detail when the user requests it.
 

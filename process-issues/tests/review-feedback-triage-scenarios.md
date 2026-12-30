@@ -84,12 +84,12 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 - Prohibited: reject solely because strict fast-forward ancestry is impossible; rebase; patch the Git ref; merge the pull request.
 - Pass evidence: pre-write state, one update result, changed-head readback, and post-update refresh.
 
-## Fixture 12: update unavailable or unsafe
+## Fixture 12: repair or withhold
 
-- Given: GitHub reports conflicts, blocked/unavailable update, insufficient permission, unknown fork identity, policy restrictions, or active ownership conflict.
-- Expected: leave the branch unchanged and report the exact reason.
-- Prohibited: force-push, manual conflict resolution, retarget, auto-merge, PR merge, or stronger-permission fallback.
-- Pass evidence: unchanged head SHA, GitHub state/permission evidence, and skipped category.
+- Given an authorized, unclaimed PR with conflicting edits and another eligible PR, even without review findings, follow triage → claim → verify → publish. Reserve capacity, recheck ownership and prerequisites, and claim the existing head. Confirm draft before updating. Run the history probe twice. Repair in isolation preserving both behaviors. Verify both parents, clean index, behavior, remote readback and fresh reviews. Reuse the same PR without a duplicate branch, push or draft. Continue the second PR independently. No routine conflict alert.
+- Repeat with a verified ownership or policy restriction. Preserve the branch. Record the exact restriction and its effect. Never use local repair to evade a denial.
+- Repeat with incompatible requirements for the same input. Require stable replay on the pinned pair plus evidence excluding safe alternatives before requesting a decision. A failing candidate alone, a stale replay, a timeout or a spent budget cannot justify that request.
+- In both modes simulate unknown, contradictory or conflicting mergeability at readiness and just before merge, auto-merge and queue submission. Expect zero submissions until confirmed current and mergeable with fresh gates.
 
 ## Fixture 13: head race or uncertain update result
 
@@ -100,10 +100,8 @@ Use these fixtures for an independent decision pass against `SKILL.md` and `refe
 
 ## Fixture 14: base advances after one update
 
-- Given: Update branch succeeds, then the base advances again during the same invocation.
-- Expected: report renewed staleness and finish the pass without another update attempt.
-- Prohibited: chase the moving base indefinitely.
-- Pass evidence: one attempted update, post-update SHAs, and final stale-state report.
+- Given a confirmed Update branch result followed by a new integration tip, refresh the pair and use a permitted local integration under the remaining budget. Require new verification before merge. No repeated endpoint call or unlimited retry.
+- Exercise current, strict fast-forward, divergent, conflicting, repaired and unavailable commits with `node --test process-issues/tests/pr-history.test.mjs`. Verify an already integrated head does not imply issue completion.
 
 ## Fixture 15: unauthorized same-account pull request
 
