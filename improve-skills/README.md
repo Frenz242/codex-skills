@@ -312,8 +312,11 @@ home, outside Git and OS temporary storage, and remove them afterward. They use
 isolated databases with the real durability and privacy checks enabled.
 They exercise installed launcher copies from an unrelated working directory,
 paths with spaces, saved runs/observations/history, parse failures, and exit
-behavior. The Feedback recorder CI workflow runs on Windows, Linux, and macOS;
-Windows requires both PowerShell 5.1 and 7, and POSIX runners require `sh`.
+behavior. Windows requires both PowerShell 5.1 and 7, and POSIX runners require `sh`.
+
+Matching pushes and pull requests run the recorder tests on Windows and Linux.
+For a macOS compatibility check, open **Actions > Feedback recorder > Run workflow**
+and select the branch to test. This manual run uses only macOS.
 
 ## What the skill deliberately does not do
 
